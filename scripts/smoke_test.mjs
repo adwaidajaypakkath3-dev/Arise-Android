@@ -29,7 +29,7 @@ try {
   // Start and persist the 100-day plan.
   await page.locator('#nav button[data-tab="home"]').click();
   await page.locator("#t100Start").click();
-  await page.waitForFunction(() => document.querySelector("#t100Progress").textContent.includes("Day 1 of 100"));
+  await page.waitForFunction(() => /day 1 of 100/i.test(document.querySelector("#t100Progress").textContent));
   assert.equal(await page.locator("#t100Start").isDisabled(), true);
 
   // Trading journal storage, account-risk math, manual note and discipline checklist.
@@ -89,7 +89,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(() => !document.querySelector("#lock").classList.contains("on"), null, { timeout: 15000 });
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("PAUSED"), null, { timeout: 10000 });
-  await page.waitForFunction(() => document.querySelector("#t100Progress").textContent.includes("Day 1 of 100"), null, { timeout: 10000 });
+  await page.waitForFunction(() => /day 1 of 100/i.test(document.querySelector("#t100Progress").textContent), null, { timeout: 10000 });
   await page.locator('#nav button[data-tab="train"]').click();
   await page.locator("#dayTimerStart").click();
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"));
