@@ -154,6 +154,7 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 #transform100{border-color:#4db9ed88;background:linear-gradient(145deg,#102c49,#081526)}#transform100 .rank{background:#102f4b;border:1px solid #53c9ff55;border-radius:50%;display:grid;place-items:center;transform:none;filter:none}#transform100 .rank span{position:static;font:700 19px 'Sora',sans-serif;color:#a8edff}#t100Workout .t100move{padding:9px 0;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:12px}#t100Workout label{display:flex;align-items:center;gap:9px;color:#e7f5ff}#t100Workout input{min-height:20px;width:20px;accent-color:#4acaff}#t100Workout .t100dose{color:#9bdfff;text-align:right;white-space:nowrap}
 
 #quests .btns input[data-custom-value]{min-width:90px;max-width:150px;padding:8px 10px;font-size:13px}#quests .btns button{white-space:nowrap}
+.system-dash{margin-top:16px;padding-top:14px;border-top:1px solid #4aa9df55}.system-dash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#83d9ff;font:700 10px 'Manrope',sans-serif;letter-spacing:.17em;margin-bottom:10px}.system-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.system-dash-tile{min-width:0;padding:11px;border:1px solid #3c8fba55;border-radius:9px;background:linear-gradient(145deg,#102b46,#091726)}.system-dash-tile span{display:block;font-size:9px;letter-spacing:.12em;color:#86b9d5}.system-dash-tile b{display:block;font:700 clamp(17px,4vw,21px) 'Sora',sans-serif;color:#e7f7ff;margin-top:6px;overflow-wrap:anywhere}.system-dash-tile small{display:block;font-size:10px;color:#8caec5;margin-top:4px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -165,6 +166,15 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <div class="rank"><svg class="ring" viewBox="0 0 100 100"><defs><linearGradient id="rgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#3fa7ff"/></linearGradient></defs><circle class="rt" cx="50" cy="50" r="44"/><circle id="rg" class="rp" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 100"/></svg><span id="rank">E</span></div>
 <div class="info"><b>Level <span id="lvl">1</span></b> <span class="sm">· Streak <span id="streak">0 days</span></span>
 <div class="bar"><i id="xpbar"></i></div><div class="sm"><span id="xp">0</span> / <span id="need">100</span> XP</div></div>
+</div>
+<div class="system-dash" aria-label="Unified performance dashboard">
+  <div class="system-dash-head"><span>HUNTER OVERVIEW</span><span class="jtag">LIVE STATUS</span></div>
+  <div class="system-dash-grid">
+    <div class="system-dash-tile"><span>DAILY QUESTS</span><b id="dashQuests">0 / 4</b><small id="dashQuestNote">Today's progress</small></div>
+    <div class="system-dash-tile"><span>100-DAY PROGRAM</span><b id="dash100">0%</b><small id="dash100Note">Not started</small></div>
+    <div class="system-dash-tile"><span>TRADING JOURNAL</span><b id="dashTrades">0 trades</b><small id="dashWinRate">Win rate: 0%</small></div>
+    <div class="system-dash-tile"><span>REALIZED NET P/L</span><b id="dashNet">—</b><small id="dashTradeNote">Journal summary</small></div>
+  </div>
 </div>
 </div>
 <div class="win"><h2>Stats</h2>
@@ -405,6 +415,16 @@ if(ok)gain(Math.round((now-before)/q.goal*40));
 if(now>=q.goal){if(q.custom)S.cx++;vib();if(ok){S.stats[q.stat]+=2;toast(q.name+" cleared! +2 "+q.stat.toUpperCase())}else toast("Custom quest limit reached today: no XP")}
 save();render();
 }
+function renderUnifiedDashboard(){
+var q=allQ(),done=q.filter(function(x){return (S.prog[x.id]||0)>=x.goal}).length;
+var qEl=document.getElementById("dashQuests");if(qEl){qEl.textContent=done+" / "+q.length;document.getElementById("dashQuestNote").textContent=S.rest?"Recovery day":(done===q.length?"Daily quests cleared":"Today's progress")}
+var bar=document.getElementById("t100Bar"),p100=bar?Math.max(0,Math.min(100,parseFloat(bar.style.width)||0)):0,progress=document.getElementById("t100Progress");
+var pEl=document.getElementById("dash100");if(pEl){pEl.textContent=Math.round(p100)+"%";document.getElementById("dash100Note").textContent=progress?progress.textContent:"100-day journey"}
+var m=window.ARISE_JOURNAL_METRICS||{trades:0,net:0,winRate:"0%",currency:"USD"};
+document.getElementById("dashTrades").textContent=m.trades+" trades";document.getElementById("dashWinRate").textContent="Win rate: "+m.winRate;
+document.getElementById("dashNet").textContent=m.trades?m.currency+" "+Number(m.net).toFixed(2):"—";document.getElementById("dashTradeNote").textContent=m.trades?"Realized journal P/L":"No trades recorded yet";
+}
+window.renderUnifiedDashboard=renderUnifiedDashboard;
 function render(){
 document.getElementById("lvl").textContent=S.lvl;
 document.getElementById("rank").textContent=rankOf(S.lvl);
@@ -436,6 +456,7 @@ var hh="";for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=
 document.getElementById("hist").innerHTML=hh;document.getElementById("best").textContent=S.best+(S.best===1?" day":" days");chart();
 document.getElementById("bossbar").style.width=Math.min(100,S.wr/10)+"%";
 document.getElementById("boss").textContent=S.wr+(S.boss?" (defeated)":"");
+renderUnifiedDashboard();
 document.getElementById("army").innerHTML=SH.map(function(s){return s[0]<=S.lvl?'<div>✓ '+s[1]+'</div>':'<div style="opacity:.5">Level '+s[0]+': ???</div>'}).join("");
 }
 document.getElementById("quests").addEventListener("click",function(e){
@@ -649,7 +670,7 @@ await put("trades",trade);for(var i=0;i<files.length;i++){var file=files[i];if(!
 el("jtPL").value="";el("jtPair").value="";el("jtEntry").value="";el("jtExit").value="";el("jtSL").value="";el("jtTP").value="";el("jtSetup").value="";el("jtReason").value="";el("jtMistake").value="";el("jtShots").value="";el("jtShotInfo").textContent="No screenshots selected.";el("jtFormMsg").textContent="Trade saved. Risk was calculated from the selected account balance/equity at the time of the trade.";await refresh();toast("Trade saved to your journal")}catch(e){el("jtFormMsg").textContent=e.message||"Could not save trade. Check device storage.";toast("Journal save failed")}finally{b.disabled=false}};
 function numOrNull(id){var v=el(id).value;return v===""?null:Number(v)}
 function pct(n,d){return d?((n/d)*100).toFixed(1)+"%":"0%"}
-async function refresh(){tradeCache=(await getAll("trades")).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});await renderAnalytics();await renderHistory();await renderManualNotes();renderCalendar()}
+async function refresh(){tradeCache=(await getAll("trades")).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});await renderAnalytics();var wins=tradeCache.filter(function(t){return t.outcome==="win"}).length,net=tradeCache.reduce(function(sum,t){return sum+(Number(t.pl)||0)},0);window.ARISE_JOURNAL_METRICS={trades:tradeCache.length,net:net,winRate:tradeCache.length?(wins/tradeCache.length*100).toFixed(1)+"%":"0%",currency:(el("jaCurrency").value||"USD").trim().toUpperCase()};await renderHistory();await renderManualNotes();renderCalendar();if(window.renderUnifiedDashboard)window.renderUnifiedDashboard()}
 async function renderAnalytics(){var a=tradeCache,w=a.filter(function(t){return t.outcome==="win"}),l=a.filter(function(t){return t.outcome==="loss"}),wins=w.reduce(function(s,t){return s+t.pl},0),lossAbs=Math.abs(l.reduce(function(s,t){return s+t.pl},0)),net=a.reduce(function(s,t){return s+t.pl},0),rs=a.filter(function(t){return Number.isFinite(t.rMultiple)}),avgR=rs.length?rs.reduce(function(s,t){return s+t.rMultiple},0)/rs.length:0,avgWin=w.length?wins/w.length:0,avgLoss=l.length?lossAbs/l.length:0,follow=a.filter(function(t){return t.plan==="yes"}).length;
 el("jmTrades").textContent=a.length;el("jmWin").textContent=pct(w.length,a.length);el("jmPL").textContent=money(net);el("jmPL").className=net>=0?"jpos":"jneg";el("jmPF").textContent=lossAbs? (wins/lossAbs).toFixed(2):wins>0?"∞":"-";el("jmR").textContent=avgR.toFixed(2)+"R";el("jmExp").textContent=money(a.length?net/a.length:0);el("jmDiscipline").textContent=pct(follow,a.length);el("jmAvg").textContent=money(avgWin)+" / "+money(avgLoss);
 var sorted=a.slice().sort(function(x,y){return String(x.date).localeCompare(String(y.date))}),eq=0,peak=0,maxDD=0;sorted.forEach(function(t){eq+=t.pl;peak=Math.max(peak,eq);maxDD=Math.max(maxDD,peak-eq)});el("jmDD").textContent=money(maxDD);
@@ -671,7 +692,8 @@ openDB().then(async function(){await loadSettings();await refresh()}).catch(func
 "use strict";
 var DB="arise-elite-discipline",db=null,events=[],reviews=[];
 function e(id){return document.getElementById(id)}
-function localDate(){var d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
+function localDate(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
+function localDay(){return localDate().slice(0,10)}
 e("jdWhen").value=localDate();
 var rules={
 checklist:{label:"Skipped pre-trade checklist",level:"minor",points:1,action:"Complete the missed checklist and write a two-sentence review. Optional gentle movement: 10 comfortable squats or 5 wall push-ups. Reflection-only is equally valid."},
@@ -690,7 +712,7 @@ function del(n,k){return new Promise(function(res,rej){var r=db.transaction(n,"r
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function score(){return Math.max(0,100-events.reduce(function(s,x){return s+x.points},0)*5)}
-function streak(){var days=Array.from(new Set(events.map(function(x){return x.date.slice(0,10)}))).sort().reverse();if(!days.length)return 0;var count=0,d=new Date();d.setHours(0,0,0,0);var today=d.toISOString().slice(0,10);if(days[0]!==today){d.setDate(d.getDate()-1);if(days[0]!==d.toISOString().slice(0,10))return 0}for(var i=0;i<days.length;i++){var expect=new Date(d);expect.setDate(expect.getDate()-i);if(days[i]!==expect.toISOString().slice(0,10))break;count++}return count}
+function streak(){var days=Array.from(new Set(events.map(function(x){return String(x.date||"").slice(0,10)}))).filter(Boolean).sort().reverse();if(!days.length)return 0;var base=localDay(),prev=new Date(base+"T12:00:00");if(days.indexOf(base)<0){prev.setDate(prev.getDate()-1);base=prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0")+"-"+String(prev.getDate()).padStart(2,"0");if(days.indexOf(base)<0)return 0}var count=0;for(var i=0;i<days.length;i++){var expected=new Date(base+"T12:00:00");expected.setDate(expected.getDate()-i);var key=expected.getFullYear()+"-"+String(expected.getMonth()+1).padStart(2,"0")+"-"+String(expected.getDate()).padStart(2,"0");if(days[i]!==key)break;count++}return count}
 function render(){e("jdScore").textContent=score();e("jdStreak").textContent=streak();e("jdOpen").textContent=events.filter(function(x){return !x.done}).length;var ws=weekStart();e("jdWeek").textContent=events.filter(function(x){return new Date(x.date)>=ws}).length;
 var open=events.filter(function(x){return !x.done});e("jdActions").innerHTML=open.length?open.map(function(x){return '<div class="jdlog"><b>'+esc(x.label)+' <span class="jtag">'+esc(x.level)+'</span></b><div class="jdmuted">'+esc(x.date.replace("T"," "))+' · '+x.points+' discipline points</div><p class="jdmuted">'+esc(x.action)+'</p><div class="jdactions"><button data-done="'+esc(x.id)+'">Mark action completed</button></div></div>'}).join(""):'<p class="jdmuted">No open actions. Keep it that way by following your plan.</p>';
 e("jdHistory").innerHTML=events.length?events.slice().reverse().map(function(x){return '<div class="jdlog"><div class="row" style="justify-content:space-between"><b>'+esc(x.label)+'</b><span class="jtag">'+esc(x.level)+' · -'+x.points+'</span></div><div class="jdmuted">'+esc(x.date.replace("T"," "))+'</div>'+(x.explain?'<p class="jdmuted">'+esc(x.explain)+'</p>':'')+'<div class="jdmuted">Action: '+(x.done?"Completed":"Open")+'</div></div>'}).join(""):'<p class="jdmuted">No violations logged. A valid losing trade does not count as a violation.</p>';
@@ -699,9 +721,9 @@ function showPenalty(){var r=rules[e("jdRule").value];e("jdPenaltyText").textCon
 e("jdRule").addEventListener("change",showPenalty);showPenalty();
 e("jdLog").onclick=async function(){var r=rules[e("jdRule").value],item={id:"v"+Date.now()+"-"+Math.random().toString(36).slice(2,6),date:e("jdWhen").value||localDate(),label:r.label,level:r.level,points:r.points,action:r.action,explain:e("jdExplain").value.trim(),done:false};if(!confirm("Log this rule violation and assign the suggested accountability action? This is not a penalty for losing a valid trade."))return;try{await put("events",item);events.push(item);e("jdExplain").value="";e("jdWhen").value=localDate();render();toast("Violation recorded. Follow the accountability action.")}catch(err){toast("Could not save discipline record")}};
 e("jdActions").addEventListener("click",async function(ev){var b=ev.target.closest("[data-done]");if(!b)return;var item=events.find(function(x){return x.id===b.dataset.done});if(!item)return;item.done=true;item.completedAt=new Date().toISOString();await put("events",item);render();toast("Action marked complete")});
-e("jdCommit").onclick=async function(){var checks=Array.from(e("jdChecklist").querySelectorAll("input[type=checkbox]")),checked=checks.filter(function(x){return x.checked}).length,all=checked===checks.length,day=new Date().toISOString().slice(0,10);await put("reviews",{date:day,type:"commitment",checked:checked,total:checks.length,complete:all,updatedAt:new Date().toISOString()});e("jdCommitStatus").textContent=checked+"/"+checks.length+" checks completed"+(all?" · Commitment saved":" · Finish the remaining checks before trading");toast(all?"Daily commitment saved":"Partial checklist saved")};
-e("jdSaveWeekly").onclick=async function(){var val=e("jdWeekly").value.trim();if(val.length<20){e("jdWeeklyStatus").textContent="Write at least a few honest sentences before saving.";return}var day=new Date().toISOString().slice(0,10);await put("reviews",{date:day,type:"weekly",text:val,updatedAt:new Date().toISOString()});e("jdWeeklyStatus").textContent="Weekly review saved on this device.";toast("Weekly psychology review saved")};
-open().then(async function(){events=(await getAll("events")).sort(function(a,b){return a.date.localeCompare(b.date)});reviews=await getAll("reviews");var last=reviews.filter(function(x){return x.type==="weekly"}).sort(function(a,b){return b.date.localeCompare(a.date)})[0];if(last)e("jdWeekly").value=last.text||"";var today=reviews.find(function(x){return x.date===new Date().toISOString().slice(0,10)&&x.type==="commitment"});if(today){e("jdCommitStatus").textContent=today.checked+"/"+today.total+" checks saved today";Array.from(e("jdChecklist").querySelectorAll("input")).slice(0,today.checked).forEach(function(x){x.checked=true})}render()}).catch(function(){e("jdHistory").textContent="Discipline storage is unavailable in this browser."});
+e("jdCommit").onclick=async function(){var checks=Array.from(e("jdChecklist").querySelectorAll("input[type=checkbox]")),selected=checks.filter(function(x){return x.checked}).map(function(x){return x.value}),checked=selected.length,all=checked===checks.length,day=localDay();await put("reviews",{date:day+"#commitment",day:day,type:"commitment",checkedValues:selected,checked:checked,total:checks.length,complete:all,updatedAt:new Date().toISOString()});e("jdCommitStatus").textContent=checked+"/"+checks.length+" checks completed"+(all?" · Commitment saved":" · Finish the remaining checks before trading");toast(all?"Daily commitment saved":"Partial checklist saved")};
+e("jdSaveWeekly").onclick=async function(){var val=e("jdWeekly").value.trim();if(val.length<20){e("jdWeeklyStatus").textContent="Write at least a few honest sentences before saving.";return}var day=localDay();await put("reviews",{date:day+"#weekly",day:day,type:"weekly",text:val,updatedAt:new Date().toISOString()});e("jdWeeklyStatus").textContent="Weekly review saved on this device.";toast("Weekly psychology review saved")};
+open().then(async function(){events=(await getAll("events")).sort(function(a,b){return a.date.localeCompare(b.date)});reviews=await getAll("reviews");var last=reviews.filter(function(x){return x.type==="weekly"}).sort(function(a,b){return String(b.day||b.date).localeCompare(String(a.day||a.date))})[0];if(last)e("jdWeekly").value=last.text||"";var day=localDay(),today=reviews.find(function(x){return x.type==="commitment"&&(x.day===day||x.date===day||x.date===day+"#commitment")});if(today){e("jdCommitStatus").textContent=today.checked+"/"+today.total+" checks saved today";var saved=Array.isArray(today.checkedValues)?today.checkedValues:null;Array.from(e("jdChecklist").querySelectorAll("input")).forEach(function(x,i){x.checked=saved?saved.indexOf(x.value)>=0:i<today.checked})}render()}).catch(function(){e("jdHistory").textContent="Discipline storage is unavailable in this browser."});
 })();
 
 </script>
