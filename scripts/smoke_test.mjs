@@ -82,6 +82,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#jdCommitStatus").textContent.includes("1/"));
 
   // Pause the daily timer, reload, and verify both timer and 100-day state rebind to decrypted data.
+  await page.locator('#nav button[data-tab="home"]').click();
   await page.locator("#dayTimerPause").click();
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("PAUSED"));
   await page.reload({ waitUntil: "networkidle" });
