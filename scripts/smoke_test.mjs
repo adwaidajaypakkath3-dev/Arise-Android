@@ -6,10 +6,11 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
 const page = await context.newPage();
 const pageErrors = [];
+const baseURL = process.env.ARISE_BASE_URL || "http://127.0.0.1:8765";
 page.on("pageerror", error => pageErrors.push(error.stack || error.message));
 
 try {
-  await page.goto("http://127.0.0.1:8000/index.html", { waitUntil: "networkidle" });
+  await page.goto("${baseURL}/index.html", { waitUntil: "networkidle" });
   await page.waitForSelector("#lock.on", { timeout: 10000 });
 
   // First-run account creation and encryption/session persistence.
