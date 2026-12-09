@@ -81,13 +81,65 @@ try {
   await page.locator("#jdCommit").click();
   await page.waitForFunction(() => document.querySelector("#jdCommitStatus").textContent.includes("1/"));
 
-  // Reload verifies the remembered CryptoKey can restore the encrypted session.
+  // Pause the daily timer, reload, and verify both timer and 100-day state rebind to decrypted data.
+  await page.locator("#dayTimerPause").click();
+  await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("PAUSED"));
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(() => !document.querySelector("#lock").classList.contains("on"), null, { timeout: 15000 });
-  await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("PAUSED"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector("#t100Progress").textContent.includes("Day 1 of 100"), null, { timeout: 10000 });
+  await page.locator("#dayTimerStart").click();
+  await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"));
+
+  // Sign out must remove the remembered key; the next launch requires the password.
+  await page.locator('#nav button[data-tab="me"]').click();
+  await page.locator("#lout").click();
+  await page.waitForFunction(() => document.querySelector("#lock").classList.contains("on"), null, { timeout: 10000 });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#lock").classList.contains("on"), null, { timeout: 10000 });
+  await page.locator("#upw").fill("HunterTest123!");
+  await page.locator("#unl").click();
+  await page.waitForFunction(() => !document.querySelector("#lock").classList.contains("on"), null, { timeout: 15000 });
+
+  // Erase all data must clear the fitness state and every IndexedDB journal/discipline store.
+  await page.locator('#nav button[data-tab="me"]').click();
+  await page.locator("#pwx").click();
+  await page.locator("#pwx").click();
+  await page.waitForFunction(() => document.querySelector("#lock").classList.contains("on"), null, { timeout: 15000 });
+  const cleared = await page.evaluate(async () => {
+    function counts(name) {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const names = Array.from(db.objectStoreNames);
+          if (!names.length) { db.close(); resolve({}); return; }
+          const tx = db.transaction(names, "readonly");
+          const result = {};
+          names.forEach(storeName => {
+            const q = tx.objectStore(storeName).count();
+            q.onsuccess = () => { result[storeName] = q.result; };
+          });
+          tx.oncomplete = () => { db.close(); resolve(result); };
+          tx.onerror = () => reject(tx.error);
+        };
+      });
+    }
+    return {
+      journal: await counts("arise-trading-journal"),
+      discipline: await counts("arise-elite-discipline"),
+      session: await counts("arise-auth-session"),
+      local: { state: localStorage.getItem("arise-v1"), admin: localStorage.getItem("arise-admin") }
+    };
+  });
+  assert.deepEqual(cleared.journal, { trades: 0, shots: 0, settings: 0, notes: 0 });
+  assert.deepEqual(cleared.discipline, { events: 0, reviews: 0 });
+  assert.equal(cleared.session.keys, 0);
+  assert.deepEqual(cleared.local, { state: null, admin: null });
 
   if (pageErrors.length) throw new Error("Browser runtime errors:\\n" + pageErrors.join("\\n"));
-  console.log("PASS: first-run setup, encrypted session restore, automatic daily timer, 100-day program, journal risk math, trade save, screenshot storage, calendar, backup export/import, manual notes and discipline checklist.");
+  console.log("PASS: account setup, encrypted restore, timer and 100-day persistence, sign-out, complete data erasure, trade save, screenshot storage, calendar, backup export/import, manual notes, risk math and discipline checklist.");
 } finally {
   await browser.close();
 }
