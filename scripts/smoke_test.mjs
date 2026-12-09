@@ -82,13 +82,14 @@ try {
   await page.waitForFunction(() => document.querySelector("#jdCommitStatus").textContent.includes("1/"));
 
   // Pause the daily timer, reload, and verify both timer and 100-day state rebind to decrypted data.
-  await page.locator('#nav button[data-tab="home"]').click();
+  await page.locator('#nav button[data-tab="train"]').click();
   await page.locator("#dayTimerPause").click();
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("PAUSED"));
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(() => !document.querySelector("#lock").classList.contains("on"), null, { timeout: 15000 });
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("PAUSED"), null, { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector("#t100Progress").textContent.includes("Day 1 of 100"), null, { timeout: 10000 });
+  await page.locator('#nav button[data-tab="train"]').click();
   await page.locator("#dayTimerStart").click();
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"));
 
