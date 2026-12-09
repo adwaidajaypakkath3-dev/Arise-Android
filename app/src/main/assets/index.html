@@ -503,7 +503,8 @@ $("t100Workout").addEventListener("change",function(ev){var box=ev.target.closes
 $("t100Complete").onclick=function(){var d=Math.min(todayIndex(),100),wk=weeks[(d-1)%7],key=P.start+"#"+d,arr=P.checks[key]||[];if(arr.length!==wk.moves.length||P.done[key])return;P.done[key]=true;gain(30);save();render100();toast("Daily transformation quest cleared · +30 XP")};
 render100();
 })();
-\nfunction boot(){if(!S.first)S.first=Object.keys(S.hist).sort()[0]||today();var wk=weekKey();if(S.week!==wk){S.week=wk;S.wr=0;S.boss=false}
+
+function boot(){if(!S.first)S.first=Object.keys(S.hist).sort()[0]||today();var wk=weekKey();if(S.week!==wk){S.week=wk;S.wr=0;S.boss=false}
 rollDay()}
 boot();
 var tacc=0,tst=0,ti=null;function tnow(){return tacc+(ti?Date.now()-tst:0)}
