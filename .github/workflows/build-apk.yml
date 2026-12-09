@@ -35,17 +35,33 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Run browser smoke tests
+        env:
+          ARISE_BASE_URL: http://127.0.0.1:8765
         run: |
-          python3 -m http.server 8000 --directory app/src/main/assets >/tmp/arise-http.log 2>&1 &
+          set -euo pipefail
+          python3 -u -m http.server 8765 --bind 127.0.0.1 --directory app/src/main/assets >/tmp/arise-http.log 2>&1 &
           SERVER_PID=$!
-          trap 'kill $SERVER_PID' EXIT
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then
+          cleanup() { kill "$SERVER_PID" 2>/dev/null || true; }
+          trap cleanup EXIT
+          READY=0
+          for i in {1..60}; do
+            if curl --connect-timeout 2 --max-time 5 -fsS "$ARISE_BASE_URL/index.html" >/dev/null; then
+              READY=1
               break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "HTTP server exited before becoming ready:"
+              cat /tmp/arise-http.log
+              exit 1
             fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:8000/index.html >/dev/null
+          if [ "$READY" -ne 1 ]; then
+            echo "HTTP server did not become ready. Server log:"
+            cat /tmp/arise-http.log
+            exit 1
+          fi
+          echo "HTTP server ready on $ARISE_BASE_URL"
           node scripts/smoke_test.mjs
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
