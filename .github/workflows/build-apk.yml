@@ -64,7 +64,5 @@ jobs:
             adb shell am start -n com.arise.fitness/.MainActivity
             sleep 12
             adb shell dumpsys activity activities | grep -q "com.arise.fitness/.MainActivity"
-            if adb logcat -d -s AndroidRuntime:E | grep -E "FATAL EXCEPTION|Process: com.arise.fitness"; then
-              echo "Android app crashed during emulator launch"
-              exit 1
-            fi
+            adb logcat -d -s AndroidRuntime:E > /tmp/arise-logcat.txt
+            python3 -c "import pathlib,sys; s=pathlib.Path('/tmp/arise-logcat.txt').read_text(); bad=('FATAL EXCEPTION' in s or 'Process: com.arise.fitness' in s); print(s if bad else 'No AndroidRuntime crash detected'); sys.exit(1 if bad else 0)"
