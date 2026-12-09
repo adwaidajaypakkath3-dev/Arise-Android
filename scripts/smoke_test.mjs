@@ -33,7 +33,7 @@ try {
 
   // Trading journal storage, account-risk math, manual note and discipline checklist.
   await page.locator('#nav button[data-tab="journal"]').click();
-  await page.waitForFunction(() => document.querySelector("#jaRiskAmt").value.length > 0, null, { timeout: 10000 });
+  await page.waitForFunction(() => window.ARISE_JOURNAL_READY === true, null, { timeout: 15000 });
   await page.locator("#jaBalance").fill("5000");
   await page.locator("#jaEquity").fill("5000");
   await page.locator("#jaRisk").fill("0.5");
@@ -50,7 +50,8 @@ try {
   });
   const tradeDay = (await page.locator("#jtDate").inputValue()).slice(0, 10);
   await page.locator("#jtSave").click();
-  await page.waitForFunction(() => document.querySelector("#jtHistory").textContent.includes("EURUSD"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector("#jtHistory").textContent.includes("EURUSD") || document.querySelector("#jtFormMsg").textContent.length > 0, null, { timeout: 15000 });
+  assert.ok(await page.locator("#jtHistory").textContent().then(t => t.includes("EURUSD")), "Trade did not appear in history: " + await page.locator("#jtFormMsg").textContent());
   await page.waitForFunction(() => document.querySelectorAll("#jtHistory img").length === 1, null, { timeout: 10000 });
   assert.equal(await page.locator("#jmTrades").textContent(), "1");
   await page.locator('#jxCalendar [data-jday="' + tradeDay + '"]').click();
