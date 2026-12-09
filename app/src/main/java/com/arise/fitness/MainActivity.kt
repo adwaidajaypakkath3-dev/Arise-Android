@@ -37,7 +37,8 @@ class MainActivity : Activity() {
                 javaScriptEnabled = true
                 domStorageEnabled = true
                 allowFileAccess = false
-                allowContentAccess = false
+                // The native picker grants access only to files the user explicitly selects.
+                allowContentAccess = true
                 cacheMode = WebSettings.LOAD_DEFAULT
                 // The app is bundled locally; don't allow insecure mixed content.
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
