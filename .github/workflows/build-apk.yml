@@ -17,8 +17,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - name: Check inline JavaScript syntax
         run: python3 scripts/check_inline_js.py
+      - name: Install browser smoke-test dependencies
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: |
+          python3 -m http.server 8000 --directory app/src/main/assets >/tmp/arise-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
+          node scripts/smoke_test.mjs
       - name: Build debug APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
