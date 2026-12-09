@@ -157,6 +157,8 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 
 /* TradeFXBook-inspired journal workspace: original ARISE ONE styling */
 #journal{padding-bottom:28px}#journal>h2{font-size:24px;letter-spacing:-.5px;margin-bottom:5px}#journal>.sm{color:#aeb8ce;line-height:1.5}.jfx-nav{display:flex;gap:7px;overflow-x:auto;padding:9px 0 13px;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--panel) 78%,transparent);scrollbar-width:none}.jfx-nav::-webkit-scrollbar{display:none}.jfx-nav button{white-space:nowrap;flex:0 0 auto;border:1px solid rgba(225,194,128,.18);border-radius:999px;padding:8px 13px;background:#151a27;color:#b9c3d7;font-size:12px}.jfx-nav button.active{background:linear-gradient(135deg,#d7b46b,#98713a);color:#111;border-color:#e7c982;font-weight:800}#jfxDashboard{margin-top:2px;padding:15px;border:1px solid rgba(225,194,128,.23);border-radius:17px;background:linear-gradient(145deg,#171d2b,#10141e 72%);box-shadow:0 12px 28px #0003}#jfxDashboard h2{font-size:17px;margin:0 0 12px}#jfxDashboard .jstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}#jfxDashboard .jstat{background:linear-gradient(145deg,#20293a,#151b28);border-color:#303b50;min-height:83px}#jfxDashboard .jstat b{font-size:22px}#jfxDashboard .row b{font-size:14px}#jxCalendar{padding:8px;border:1px solid #2a3448;border-radius:13px;background:#0d121d}#jxCalendar>*{min-width:0}#jxMonth{font-weight:700;color:#e5c887}#journal .jsection{border:1px solid rgba(225,194,128,.14);border-radius:15px;padding:14px;margin-top:13px;background:linear-gradient(145deg,#141925,#10131c)}#journal .jsection h2{font-size:17px;margin:0 0 10px}#journal .jfield input,#journal .jfield select,#journal .jfield textarea{border-color:#30394b;background:#0c111b;border-radius:10px}#journal .jfield label{color:#aeb8ce}#journal .jtrade{background:#121927;border-color:#30394b}#journal .jtag{border-color:#65583d;color:#d9bd7c}#journal #jdPanel{margin-top:14px;border-color:rgba(225,194,128,.24);background:linear-gradient(145deg,#1a2030,#10141e)}#journal button{transition:filter .15s ease,transform .15s ease}#journal button:active{transform:scale(.98)}@media(min-width:560px){#jfxDashboard .jstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.coach-hero{display:flex;align-items:center;gap:14px;padding:12px 0 18px}.coach-orb{width:58px;height:58px;flex:none;border:1px solid #9b8cff;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#c4baff;background:radial-gradient(circle,#40347d,#11152d 70%);box-shadow:0 0 24px #7665ff55}.coach-kicker{font-size:10px;letter-spacing:.22em;color:#b5aaff;font-weight:700}.coach-status{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:#101a2c;border:1px solid #294b49;color:#b6c9ce;font-size:12px}.coach-dot{width:8px;height:8px;border-radius:50%;background:#3de0a8;box-shadow:0 0 9px #3de0a8}.coach-brief,.coach-answer{padding:12px;background:#0b1122;border:1px solid #34365d;border-radius:8px;line-height:1.55;white-space:normal}.coach-item{padding:10px 0;border-bottom:1px solid #252b49}.coach-item:last-child{border-bottom:0}.coach-item b{display:block;color:#c5bbff;margin-bottom:3px}.coach-disclaimer{padding:12px;border:1px solid #3a354f;margin-bottom:16px}#coachQuestion{width:100%;resize:vertical;background:#0a1230;color:var(--text);border:1px solid var(--line);padding:10px;font:inherit}#nav button[data-tab="coach"] svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}@media(max-width:390px){#nav button{font-size:10px;padding:6px 3px}}
 </style>
 </head>
 <body>
@@ -361,8 +363,39 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 </div>
 </div>
 
+
+<div class="win" data-panel="coach" style="display:none" aria-hidden="true">
+  <div class="coach-hero">
+    <div class="coach-orb" aria-hidden="true">✦</div>
+    <div><div class="coach-kicker">ARISE INTELLIGENCE</div><h2 style="margin:3px 0">Your performance briefing</h2><p class="sm">A private, on-device analysis of the progress saved in this app.</p></div>
+  </div>
+  <div class="coach-status"><span class="coach-dot"></span><span><b>OFFLINE COACH</b> · No data is sent to a server</span></div>
+  <div class="jsection">
+    <div class="row"><h2>Daily assessment</h2><button type="button" id="coachRefresh">Analyse now</button></div>
+    <div id="coachBrief" class="coach-brief" aria-live="polite"><p class="sm">Preparing your first briefing…</p></div>
+    <p class="sm" id="coachUpdated"></p>
+  </div>
+  <div class="jsection">
+    <h2>Performance snapshot</h2>
+    <div class="jstats">
+      <div class="jstat"><span>Hunter rank</span><b id="coachRank">E</b></div>
+      <div class="jstat"><span>Current streak</span><b id="coachStreak">0 days</b></div>
+      <div class="jstat"><span>Quest progress</span><b id="coachQuests">0/0</b></div>
+      <div class="jstat"><span>Journal trades</span><b id="coachTrades">0</b></div>
+    </div>
+  </div>
+  <div class="jsection">
+    <h2>Ask your coach</h2>
+    <p class="sm">Ask about today's discipline, training consistency or your journal statistics. This first version answers from local app data using transparent rules, not a cloud language model.</p>
+    <label class="jfield" for="coachQuestion">Your question</label>
+    <textarea id="coachQuestion" rows="3" maxlength="500" placeholder="Example: What should I focus on today?"></textarea>
+    <button type="button" class="big" id="coachAsk">Get recommendation</button>
+    <div id="coachAnswer" class="coach-answer" aria-live="polite">Your recommendations will appear here.</div>
+  </div>
+  <div class="coach-disclaimer sm">This is a rule-based coaching assistant, not a medical professional or financial adviser. It does not predict market direction or place trades. Cloud AI is not connected yet.</div>
+</div>
 </main>
-<nav id="nav" aria-label="Sections"><button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button><button data-tab="fuel"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>Fuel</button><button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button><button data-tab="me"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button><button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5M8 17h3"/></svg>Journal</button></nav>
+<nav id="nav" aria-label="Sections"><button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button><button data-tab="fuel"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>Fuel</button><button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button><button data-tab="me"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button><button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5M8 17h3"/></svg>Journal</button><button data-tab="coach"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>Coach</button></nav>
 <div id="lock"><div class="win auth"><div class="brand"><div class="logo">A</div></div><h1 id="ah">Welcome back</h1><p class="sm" id="asub"></p><input id="an" placeholder="Admin name" autocomplete="username"><input id="upw" type="password" placeholder="Password" autocomplete="current-password"><input id="upw2" type="password" placeholder="Confirm password" autocomplete="new-password"><button class="big" id="unl">Sign in</button><button class="ghost" id="rst">Forgot password</button><p class="sm warn" id="lmsg"></p></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -753,6 +786,55 @@ e("jdActions").addEventListener("click",async function(ev){var b=ev.target.close
 e("jdCommit").onclick=async function(){var checks=Array.from(e("jdChecklist").querySelectorAll("input[type=checkbox]")),selected=checks.filter(function(x){return x.checked}).map(function(x){return x.value}),checked=selected.length,all=checked===checks.length,day=localDay();await put("reviews",{date:day+"#commitment",day:day,type:"commitment",checkedValues:selected,checked:checked,total:checks.length,complete:all,updatedAt:new Date().toISOString()});e("jdCommitStatus").textContent=checked+"/"+checks.length+" checks completed"+(all?" · Commitment saved":" · Finish the remaining checks before trading");toast(all?"Daily commitment saved":"Partial checklist saved")};
 e("jdSaveWeekly").onclick=async function(){var val=e("jdWeekly").value.trim();if(val.length<20){e("jdWeeklyStatus").textContent="Write at least a few honest sentences before saving.";return}var day=localDay();await put("reviews",{date:day+"#weekly",day:day,type:"weekly",text:val,updatedAt:new Date().toISOString()});e("jdWeeklyStatus").textContent="Weekly review saved on this device.";toast("Weekly psychology review saved")};
 open().then(async function(){events=(await getAll("events")).sort(function(a,b){return a.date.localeCompare(b.date)});reviews=await getAll("reviews");var last=reviews.filter(function(x){return x.type==="weekly"}).sort(function(a,b){return String(b.day||b.date).localeCompare(String(a.day||a.date))})[0];if(last)e("jdWeekly").value=last.text||"";var day=localDay(),today=reviews.find(function(x){return x.type==="commitment"&&(x.day===day||x.date===day||x.date===day+"#commitment")});if(today){e("jdCommitStatus").textContent=today.checked+"/"+today.total+" checks saved today";var saved=Array.isArray(today.checkedValues)?today.checkedValues:null;Array.from(e("jdChecklist").querySelectorAll("input")).forEach(function(x,i){x.checked=saved?saved.indexOf(x.value)>=0:i<today.checked})}render()}).catch(function(){e("jdHistory").textContent="Discipline storage is unavailable in this browser."});
+})();
+
+
+/* ARISE Coach v1: transparent, offline rule-based insights. No remote data transfer. */
+(function(){
+"use strict";
+function byId(id){return document.getElementById(id)}
+function safeText(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function snapshot(){
+ var quests=typeof allQ==="function"?allQ():[],done=quests.filter(function(q){return S&&S.prog&&(S.prog[q.id]||0)>=q.goal}).length;
+ var metrics=window.ARISE_JOURNAL_METRICS||{trades:0,net:0,winRate:"0%",currency:""};
+ var rank=typeof rankOf==="function"&&S?rankOf(S.lvl):"E";
+ return {done:done,total:quests.length,streak:S&&Number(S.streak)||0,rank:rank,xp:S&&Number(S.xp)||0,trades:Number(metrics.trades)||0,net:Number(metrics.net)||0,winRate:String(metrics.winRate||"0%"),currency:String(metrics.currency||""),rest:!!(S&&S.rest)};
+}
+function render(){
+ var x=snapshot(),items=[];
+ byId("coachRank").textContent=x.rank;byId("coachStreak").textContent=x.streak+" days";byId("coachQuests").textContent=x.done+"/"+x.total;byId("coachTrades").textContent=x.trades;
+ if(x.rest)items.push(["Recovery is today's mission","Your plan marks today as a rest day. Keep recovery intentional rather than adding extra volume."]);
+ else if(!x.total)items.push(["No quests configured","Add a training quest before using the training analysis."]);
+ else if(x.done===x.total)items.push(["All daily quests cleared","You have completed every listed quest. Protect recovery and avoid adding unnecessary volume just to chase more XP."]);
+ else items.push(["Training progress",x.done+" of "+x.total+" daily quests are complete. Focus on the next planned task, not on trying to make up everything at once."]);
+ if(x.streak>=7)items.push(["Consistency signal","Your current streak is "+x.streak+" days. Keep the routine sustainable; a rest day is part of training, not failure."]);
+ else if(x.streak===0)items.push(["Restart without punishment","Your current streak is zero. Start with one manageable planned action. Do not try to compensate with an excessive session."]);
+ else items.push(["Build consistency","Your current streak is "+x.streak+" day"+(x.streak===1?"":"s")+". Repeating a realistic plan matters more than a perfect day."]);
+ if(x.trades===0)items.push(["Trading journal needs evidence","No saved trades are available in the journal summary yet. Record trades consistently before drawing conclusions about strategy performance."]);
+ else items.push(["Trading snapshot",x.trades+" trades recorded · win rate "+x.winRate+" · net P/L "+x.currency+" "+x.net.toFixed(2)+". Treat this as a record, not a forecast."]);
+ byId("coachBrief").innerHTML=items.map(function(a){return '<div class="coach-item"><b>'+safeText(a[0])+'</b>'+safeText(a[1])+'</div>'}).join("");
+ byId("coachUpdated").textContent="Updated "+new Date().toLocaleString();
+}
+function answer(){
+ var q=byId("coachQuestion").value.trim().toLowerCase(),x=snapshot(),a;
+ if(!q){byId("coachAnswer").textContent="Enter a question first.";return}
+ if(/trade|forex|journal|win rate|profit|loss|setup|risk/.test(q)){
+  if(!x.trades)a="Your journal summary has no saved trades yet. Record each trade, including planned risk and whether you followed your setup. Until there is enough consistent data, there is no sound basis for judging an edge.";
+  else a="Your journal currently shows "+x.trades+" trades, a "+x.winRate+" win rate and net P/L of "+x.currency+" "+x.net.toFixed(2)+". Review rule adherence, average win/loss and expectancy before changing a strategy. A win rate alone cannot establish profitability, and this summary does not predict the next trade.";
+ }else if(/workout|fitness|exercise|body|train|recovery|muscle/.test(q)){
+  a=x.rest?"Your plan marks today for recovery. Keep it easy and resume the next scheduled session when ready.": "You have completed "+x.done+" of "+x.total+" daily quests. Pick the next scheduled task and scale it to your current ability. Stop if you feel sharp pain, dizziness or unusual symptoms.";
+ }else if(/discipline|motivat|excuse|streak|focus|today|priority/.test(q)){
+  a="Your current streak is "+x.streak+" days and today's quest progress is "+x.done+"/"+x.total+". Choose one specific action you can complete safely, remove one distraction and review the result afterward. Do not use punishment or overtraining to compensate for a missed day.";
+ }else{
+  a="Based on the data available locally: rank "+x.rank+", streak "+x.streak+" days, quests "+x.done+"/"+x.total+", and "+x.trades+" journal trades. Ask about training, recovery, trading records or discipline for a more focused recommendation.";
+ }
+ byId("coachAnswer").textContent=a;
+}
+byId("coachRefresh").addEventListener("click",render);
+byId("coachAsk").addEventListener("click",answer);
+byId("coachQuestion").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();answer()}});
+window.ARISE_COACH_REFRESH=render;
+render();
 })();
 
 </script>
