@@ -48,6 +48,15 @@ class MainActivity : Activity() {
                     view: WebView,
                     request: android.webkit.WebResourceRequest
                 ) = assetLoader.shouldInterceptRequest(request.url)
+
+                // Keep the privileged app UI on its bundled, trusted origin only.
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: android.webkit.WebResourceRequest
+                ): Boolean {
+                    val uri = request.url
+                    return uri.scheme != "https" || uri.host != "appassets.androidplatform.net"
+                }
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
