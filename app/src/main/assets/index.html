@@ -528,7 +528,7 @@ else if(!t.end&&!t.running&&!t.alerted&&!t.paused)beginNewDay();
 if(t.running&&(!t.end||t.end<=Date.now()))finish();
 function left(){return t.running?Math.max(0,t.end-Date.now()):Math.max(0,Number(t.remaining)||0)}
 function draw(){var ms=left();display.textContent=fmt(ms);pause.disabled=!t.running;start.disabled=t.running;start.textContent=t.running?"Running":"Resume today";panel.classList.toggle("finished",!!t.alerted);if(t.alerted)status.textContent="DAY COMPLETE · NEW CYCLE STARTS AT MIDNIGHT";else if(t.running)status.textContent="AUTO ACTIVE · RESETS AT LOCAL MIDNIGHT";else status.textContent="PAUSED · "+fmt(ms)+" REMAINING TODAY"}
-function finish(){if(t.alerted)return;t.remaining=0;t.end=0;t.running=false;t.alerted=true;t.paused=false;clearInterval(interval);interval=null;save();draw();toast("HUNTER SYSTEM: Daily countdown complete.");vib()}
+function finish(){if(t.alerted)return;t.remaining=0;t.end=0;t.running=false;t.alerted=true;t.paused=false;save();draw();toast("HUNTER SYSTEM: Daily countdown complete.");vib()}
 function rollover(){var key=dayKey(new Date());if(key!==t.dayKey){if(t.running&&t.end&&t.end<=Date.now()&&!t.alerted){toast("HUNTER SYSTEM: Daily countdown complete.");vib()}beginNewDay();draw();return true}return false}
 function tick(){if(rollover())return;if(t.running&&Date.now()>=t.end){finish();return}draw()}
 start.onclick=function(){rollover();if(t.alerted||left()<=0){draw();return}if(!t.running){t.end=Date.now()+left();t.running=true;t.paused=false;save();draw();if(!interval)interval=setInterval(tick,1000)}};
