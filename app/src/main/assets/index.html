@@ -477,6 +477,7 @@ var panel=document.getElementById("transform100");if(!panel)return;
 var $=function(id){return document.getElementById(id)};
 if(!S.transform100)S.transform100={start:"",level:"beginner",done:{},checks:{}};
 var P=S.transform100;
+window.ARISE_REBIND_TRANSFORM=function(){if(!S.transform100)S.transform100={start:"",level:"beginner",done:{},checks:{}};P=S.transform100;render100()};
 var phases=[["FOUNDATION",1,20],["STRENGTH BUILD",21,40],["MUSCLE DEVELOPMENT",41,60],["CONDITIONING",61,80],["FINAL EVOLUTION",81,100]];
 var weeks=[
 {kind:"strength",title:"Full Body A",moves:[["Bodyweight squat", "legs"],["Incline or standard push-up","push"],["Glute bridge","hips"],["Bird dog","core"],["Backpack row or prone W raise","pull"]]},
@@ -520,6 +521,7 @@ function remainingToMidnight(){return Math.max(0,nextMidnight(new Date())-Date.n
 function fmt(ms){var sec=Math.ceil(ms/1000),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),z=sec%60;return [h,m,z].map(function(n){return String(n).padStart(2,"0")}).join(":")}
 if(!S.dayTimer||typeof S.dayTimer!=="object")S.dayTimer={};
 var t=S.dayTimer,interval=null,today=dayKey(new Date());
+window.ARISE_REBIND_DAILY_TIMER=function(){if(!S.dayTimer||typeof S.dayTimer!=="object")S.dayTimer={};t=S.dayTimer;var current=dayKey(new Date());if(t.dayKey!==current)beginNewDay();else if(t.running&&(!t.end||t.end<=Date.now()))finish();tick();if(!interval)interval=setInterval(tick,1000)};
 function beginNewDay(){today=dayKey(new Date());t.dayKey=today;t.remaining=remainingToMidnight();t.end=nextMidnight(new Date());t.running=true;t.alerted=false;t.autoStarted=true;save()}
 if(t.dayKey!==today){if(t.running&&t.end&&t.end<=Date.now()&&!t.alerted){toast("HUNTER SYSTEM: Daily countdown complete.");vib()}beginNewDay()}
 else if(!t.end&&!t.running&&!t.alerted&&!t.paused)beginNewDay();
@@ -631,7 +633,7 @@ document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(
 function showAuth(){var st=NEEDSETUP;$("lock").className="on";$("ah").textContent=st?"Create your account":"Welcome back";$("asub").textContent=st?"Choose an admin name and a password. Fitness and profile data are encrypted. Trading journal and discipline records are stored separately on this device and are not password-encrypted.":"Sign in to continue your training.";$("upw2").style.display=st?"":"none";$("unl").textContent=st?"Create account":"Sign in";$("rst").style.display=st?"none":"";$("an").value=st?"":AN();$("upw").value="";$("upw2").value="";$("lmsg").textContent="";(st?$("an"):$("upw")).focus()}
 function applyUser(){$("hname").textContent=S.admin||"Hunter"}
 function encUI(){$("encst").textContent="Signed in as "+(S.admin||"admin")+". Fitness and profile data are encrypted. Trading journal and discipline records are stored locally but are not password-encrypted."}
-function enterApp(){NEEDSETUP=false;LOCKED=false;$("lock").className="";$("upw").value="";$("upw2").value="";boot();render();renderCal();renderLog();encUI();applyUser();showTab("home")}
+function enterApp(){NEEDSETUP=false;LOCKED=false;$("lock").className="";$("upw").value="";$("upw2").value="";if(window.ARISE_REBIND_TRANSFORM)window.ARISE_REBIND_TRANSFORM();if(window.ARISE_REBIND_DAILY_TIMER)window.ARISE_REBIND_DAILY_TIMER();boot();render();renderCal();renderLog();encUI();applyUser();showTab("home")}
 $("unl").onclick=async function(){var nm=$("an").value.trim(),pw=$("upw").value,msg=$("lmsg"),btn=this;msg.textContent="";
 if(!(window.crypto&&crypto.subtle)){msg.textContent="This browser can’t encrypt data. Use a modern browser.";return}
 btn.disabled=true;
