@@ -150,6 +150,8 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 #dayTimerPanel{border-color:#4aa9df66;background:linear-gradient(145deg,#102b49,#071322)}
 #dayTimerPanel .big{margin-top:0}
 #dayTimerPanel.finished .daytimer-display{color:#ff8da4;text-shadow:0 0 22px #ff496866}
+
+#transform100{border-color:#4db9ed88;background:linear-gradient(145deg,#102c49,#081526)}#transform100 .rank{background:#102f4b;border:1px solid #53c9ff55;border-radius:50%;display:grid;place-items:center;transform:none;filter:none}#transform100 .rank span{position:static;font:700 19px 'Sora',sans-serif;color:#a8edff}#t100Workout .t100move{padding:9px 0;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:12px}#t100Workout label{display:flex;align-items:center;gap:9px;color:#e7f5ff}#t100Workout input{min-height:20px;width:20px;accent-color:#4acaff}#t100Workout .t100dose{color:#9bdfff;text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -168,6 +170,16 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <div>Strength <b id="str">10</b></div><div>Agility <b id="agi">10</b></div>
 <div>Vitality <b id="vit">10</b></div><div>Stamina <b id="sta">10</b></div>
 </div></div>
+<div class="win" id="transform100"><div class="row" style="justify-content:space-between;align-items:center"><h2>100-Day Body Transformation</h2><span class="jtag">HUNTER PROGRAM</span></div>
+<p class="sm">A progressive plan for beginners through advanced trainees. Three strength days, one conditioning day and recovery built into each week. No gym required for the base plan.</p>
+<div class="jgrid"><div class="jfield"><label for="t100Level">Starting level</label><select id="t100Level"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div><div class="jfield"><label>Program length</label><input value="100 days" readonly></div></div>
+<div class="bar"><i id="t100Bar" style="width:0%"></i></div><div class="row sm"><span id="t100Progress">Not started</span><b id="t100Phase">FOUNDATION</b></div>
+<div class="row" style="margin:12px 0"><div><div class="sm">TODAY'S QUEST</div><div class="name" id="t100Title">Start your 100-day journey</div></div><div class="rank" style="width:54px;height:54px"><span id="t100Day">--</span></div></div>
+<div id="t100Workout" class="sm">Choose your starting level and begin. Your plan adapts the volume to your level.</div>
+<div class="sm" id="t100Tip" style="margin-top:10px"></div>
+<div class="btns"><button class="big" id="t100Start">Start 100-day program</button><button id="t100Complete" disabled>Complete today's quest</button></div>
+<p class="sm" id="t100Status">Missed days do not erase progress. Resume with the current day's session. Rest and recovery are part of the plan.</p>
+</div>
 <div class="win"><h2>Daily quest: Get stronger</h2>
 <div id="quests"></div>
 <button class="big" id="claim" disabled>Claim clear bonus (+50 XP)</button>
@@ -427,7 +439,40 @@ if(!allDone()||S.claimed)return;
 S.claimed=true;S.penalty="";S.hist[S.day]="clear";S.streak++;S.best=Math.max(S.best,S.streak);vib();gain(50);
 toast("Daily quest cleared! +50 XP");save();render();
 });
-function boot(){if(!S.first)S.first=Object.keys(S.hist).sort()[0]||today();var wk=weekKey();if(S.week!==wk){S.week=wk;S.wr=0;S.boss=false}
+
+/* 100-day adaptive body transformation program */
+(function(){
+var panel=document.getElementById("transform100");if(!panel)return;
+var $=function(id){return document.getElementById(id)};
+if(!S.transform100)S.transform100={start:"",level:"beginner",done:{},checks:{}};
+var P=S.transform100;
+var phases=[["FOUNDATION",1,20],["STRENGTH BUILD",21,40],["MUSCLE DEVELOPMENT",41,60],["CONDITIONING",61,80],["FINAL EVOLUTION",81,100]];
+var weeks=[
+{kind:"strength",title:"Full Body A",moves:[["Bodyweight squat", "legs"],["Incline or standard push-up","push"],["Glute bridge","hips"],["Bird dog","core"],["Backpack row or prone W raise","pull"]]},
+{kind:"recovery",title:"Active Recovery",moves:[["Easy walk","walk"],["Hip and chest mobility","mobility"],["Gentle full-body stretching","stretch"]]},
+{kind:"strength",title:"Lower Body + Core",moves:[["Squat variation","legs"],["Reverse lunge","legs"],["Glute bridge","hips"],["Calf raise","legs"],["Dead bug","core"]]},
+{kind:"conditioning",title:"Conditioning + Core",moves:[["March in place or brisk walk","cardio"],["Step jacks (low impact option)","cardio"],["Mountain climber (slow option)","core"],["Plank or knee plank","core"]]},
+{kind:"strength",title:"Upper Body + Full Body",moves:[["Push-up variation","push"],["Backpack row or prone W raise","pull"],["Hip hinge / good morning","hips"],["Split squat","legs"],["Side plank","core"]]},
+{kind:"recovery",title:"Mobility + Recovery",moves:[["Easy walk","walk"],["Shoulder and thoracic mobility","mobility"],["Gentle hip mobility","mobility"]]},
+{kind:"rest",title:"Rest + Adaptation",moves:[["Rest, hydrate and sleep well","rest"],["Optional relaxed walk","walk"]]}];
+function dateAt(n){var d=new Date(P.start+"T12:00:00");d.setDate(d.getDate()+n-1);return d}
+function todayIndex(){if(!P.start)return 0;var a=new Date(P.start+"T00:00:00"),b=new Date();b.setHours(0,0,0,0);return Math.max(1,Math.floor((b-a)/86400000)+1)}
+function dose(kind,level,phase){var base={beginner:{sets:2,reps:8,sec:20},intermediate:{sets:3,reps:12,sec:30},advanced:{sets:3,reps:15,sec:40}}[level]||{sets:2,reps:8,sec:20};var mult=phase===0?1:phase===1?1.15:phase===2?1.25:phase===3?1.3:1.4;var reps=Math.round(base.reps*mult);if(kind==="core"||kind==="cardio"||kind==="walk"||kind==="mobility"||kind==="stretch"||kind==="rest")return kind==="core"?(base.sec+Math.round((mult-1)*20))+" sec":kind==="cardio"?(level==="beginner"?"30 sec":"45 sec"):"5–10 min";return base.sets+" × "+reps+" reps"}
+function phaseFor(day){return phases.findIndex(function(p){return day>=p[1]&&day<=p[2]})}
+function render100(){var day=todayIndex(),level=P.level||"beginner";$("t100Level").value=level;
+if(!P.start){$("t100Progress").textContent="Not started · 100 days";$("t100Phase").textContent="FOUNDATION";$("t100Day").textContent="--";$("t100Title").textContent="Start your 100-day journey";$("t100Workout").textContent="Select your starting level, then start. The plan includes strength, conditioning and recovery days.";$("t100Bar").style.width="0%";$("t100Start").disabled=false;$("t100Complete").disabled=true;return}
+var d=Math.min(day,100),phase=phaseFor(d),wk=weeks[(d-1)%7],key=P.start+"#"+d,done=!!P.done[key],checked=P.checks[key]||[];
+$("t100Progress").textContent=(d>100?"100-day program complete": "Day "+d+" of 100")+" · "+Object.keys(P.done).length+" sessions completed";$("t100Phase").textContent=phases[phase][0];$("t100Day").textContent=d;$("t100Title").textContent=wk.title;$("t100Bar").style.width=Math.min(100,Math.min(day,100))+"%";
+var html="";wk.moves.forEach(function(m,i){var doseText=wk.kind==="rest"?"Recovery":dose(m[1],level,phase);html+='<div class="t100move"><label><input type="checkbox" data-t100check="'+i+'" '+(checked.indexOf(i)>=0?"checked":"")+' '+(done?"disabled":"")+'><span>'+m[0]+'</span></label><span class="t100dose">'+doseText+'</span></div>'});
+$("t100Workout").innerHTML=html;$("t100Tip").textContent=wk.kind==="recovery"||wk.kind==="rest"?"Recovery is intentional. Keep it easy; do not turn rest into another hard workout.": "Warm up 5–8 minutes. Rest 60–90 seconds between strength sets. Finish with controlled technique, not failure."; $("t100Start").disabled=true;$("t100Complete").disabled=done||checked.length!==wk.moves.length;$("t100Complete").textContent=done?"Quest completed ✓":"Complete today's quest";$("t100Status").textContent=done?"Today's session is recorded. Come back tomorrow for the next quest.":checked.length+" / "+wk.moves.length+" activities checked. Missed days do not reset the program; resume the current day.";
+}
+$("t100Start").onclick=function(){if(P.start)return;P.level=$("t100Level").value;P.start=today();save();render100();toast("100-day transformation started")};
+$("t100Level").onchange=function(){if(!P.start){P.level=this.value;save();render100()}};
+$("t100Workout").addEventListener("change",function(ev){var box=ev.target.closest("[data-t100check]");if(!box||!P.start)return;var d=Math.min(todayIndex(),100),key=P.start+"#"+d,arr=P.checks[key]||[],idx=+box.dataset.t100check;arr=arr.filter(function(x){return x!==idx});if(box.checked)arr.push(idx);P.checks[key]=arr;save();render100()});
+$("t100Complete").onclick=function(){var d=Math.min(todayIndex(),100),wk=weeks[(d-1)%7],key=P.start+"#"+d,arr=P.checks[key]||[];if(arr.length!==wk.moves.length||P.done[key])return;P.done[key]=true;gain(30);save();render100();toast("Daily transformation quest cleared · +30 XP")};
+render100();
+})();
+\nfunction boot(){if(!S.first)S.first=Object.keys(S.hist).sort()[0]||today();var wk=weekKey();if(S.week!==wk){S.week=wk;S.wr=0;S.boss=false}
 rollDay()}
 boot();
 var tacc=0,tst=0,ti=null;function tnow(){return tacc+(ti?Date.now()-tst:0)}
