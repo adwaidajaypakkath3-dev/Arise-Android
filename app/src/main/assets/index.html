@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#07080f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<title>Arise – Level Up Fitness</title>
+<meta name="claude:search" content="A gamified fitness tracker inspired by Solo Leveling. Complete daily workout quests, earn XP, raise your Strength, Agility, Vitality and Stamina stats, rank up from E to S and keep a daily streak. Includes a calorie and macro calculator with Western and Indian recipes, a workout log, progress charts and a password-protected admin account. Dark premium look with bottom tabs, works on phones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#070b16;--panel:#0d1530;--line:#2a4fd6;--glow:#4d8dff;--text:#e6eeff;--mute:#8d9bc4;--ok:#35e0a1;--warn:#ff5d73;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#14235a,var(--bg));color:var(--text);font-family:"Rajdhani","Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:16px}
+.win{background:var(--panel);border:1px solid var(--line);box-shadow:0 0 18px #2a4fd655,inset 0 0 22px #2a4fd622;padding:14px;margin-bottom:14px}
+h1{font-size:15px;letter-spacing:.2em;text-align:center;margin:2px 0 10px;color:var(--glow);text-shadow:0 0 8px var(--glow);font-weight:600}
+h2{font-size:14px;margin:0 0 10px;color:var(--glow);font-weight:600;letter-spacing:.08em}
+.top{display:flex;align-items:center;gap:14px}
+.rank{width:74px;height:74px;border:2px solid var(--glow);display:grid;place-items:center;font-size:44px;font-weight:700;color:var(--glow);text-shadow:0 0 12px var(--glow);flex:none;transform:rotate(45deg) scale(.82)}
+.rank span{transform:rotate(-45deg)}
+.info{flex:1}
+.info b{font-size:22px}
+.bar{height:10px;background:#16224d;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a4fd6,#6fb0ff);width:0;transition:width .4s}
+.sm{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.stats div{display:flex;justify-content:space-between;font-size:17px;border-bottom:1px solid #1d2c66;padding-bottom:3px}
+.stats b{color:var(--glow)}
+.q{padding:10px 0;border-top:1px solid #1d2c66}
+.q:first-of-type{border-top:0}
+.q.done .name{color:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-size:18px;font-weight:600}
+.btns{display:flex;gap:6px;margin-top:8px}
+button{font:inherit;font-weight:600;background:transparent;color:var(--text);border:1px solid var(--line);padding:7px 12px;cursor:pointer;min-height:38px}
+button:hover,button:focus-visible{background:#1a2d78;outline:2px solid var(--glow)}
+button:disabled{opacity:.35;cursor:default}
+input,select{font:inherit;background:#0a1230;color:var(--text);border:1px solid var(--line);padding:7px;min-height:38px;min-width:0}
+.big{width:100%;margin-top:10px;border-color:var(--ok);color:var(--ok)}
+.warn{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--glow);padding:10px 16px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90%}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;align-items:center;justify-content:center;padding:20px}#lock.on{display:flex}#lock .win{width:100%;max-width:360px;margin:0}
+:root{--bg:#07080f;--line:rgba(255,255,255,.09);--glow:#8b7bff;--text:#eef1fb;--mute:#8a92b2;--ok:#3de0a8;--warn:#ff6b81;--gold:#e9c46a;--acc:linear-gradient(135deg,#7c5cff,#3fa7ff)}
+body{font-family:'Manrope','Segoe UI',Roboto,sans-serif;background:radial-gradient(700px 420px at 90% -5%,#2a1f6b77,transparent),radial-gradient(600px 400px at 0% 8%,#12306a55,transparent),var(--bg);padding-bottom:96px}
+main{padding:22px 16px 8px}
+.win{background:linear-gradient(180deg,#ffffff0d,#ffffff04);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px #0008;padding:18px}
+h1,h2{font-family:'Sora','Manrope',sans-serif;letter-spacing:0;text-shadow:none}
+h2{font-size:15px;color:var(--text);margin:0 0 14px}
+h1{font-size:26px;text-align:left;color:var(--text);margin:0 0 12px;font-weight:700}
+.top{gap:18px}.rank{width:96px;height:96px;border:0;transform:none;position:relative;display:block;filter:drop-shadow(0 0 14px #7c5cff77)}
+.rank span{transform:none;position:absolute;inset:0;display:grid;place-items:center;font:700 38px 'Sora',sans-serif;color:var(--gold);text-shadow:none}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:6;stroke-linecap:round}.rt{stroke:#ffffff16}.rp{stroke:url(#rgrad);transition:stroke-dasharray .5s}
+.info b{font:700 22px 'Sora',sans-serif}
+.bar{height:8px;border-radius:99px;background:#ffffff12}.bar i{border-radius:99px;background:var(--acc)}
+.stats{gap:10px}.stats div{flex-direction:column;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#ffffff06;font-size:13px;color:var(--mute)}.stats b{font:700 26px 'Sora',sans-serif;color:var(--text)}
+.q{border-top:1px solid var(--line);padding:14px 0}.name{font-size:16px;font-weight:600}
+button{border-radius:12px;background:#ffffff0d;border:1px solid var(--line);color:var(--text);font-family:inherit;font-weight:600;min-height:42px;padding:8px 16px;transition:transform .12s,background .2s}
+button:active{transform:scale(.96)}button:hover,button:focus-visible{background:#ffffff18;outline:2px solid #8b7bff88;outline-offset:1px}button:disabled{opacity:.35}
+.big{background:var(--acc);border:0;color:#fff;border-radius:14px;min-height:50px;font-size:16px;box-shadow:0 10px 24px #5b6cff55}.big:hover,.big:focus-visible{background:var(--acc);filter:brightness(1.1)}.big:disabled{background:#ffffff0d;box-shadow:none;color:var(--mute);opacity:1}
+input,select{border-radius:12px;background:#0b0e1a;border:1px solid var(--line);color:var(--text);padding:10px 12px;min-height:44px}input:focus,select:focus{outline:2px solid #8b7bff88;border-color:#8b7bff}
+#hist>div>div{border-radius:8px}
+#toast{bottom:calc(96px + env(safe-area-inset-bottom,0px));border-radius:14px;background:#161a2bf2;border:1px solid var(--line);box-shadow:0 12px 30px #000a;z-index:8}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));display:flex;padding:8px;border-radius:24px;background:#0f1220e6;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 18px 40px #000a;z-index:5}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font-size:11px;padding:6px 2px;min-height:50px;border-radius:16px}
+#nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav button.on{color:#fff;background:#7c5cff33}
+#lock{background:radial-gradient(700px 420px at 90% -5%,#2a1f6b99,transparent),var(--bg)}
+.auth{padding:26px}.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;font:700 18px 'Sora',sans-serif}.logo{width:36px;height:36px;border-radius:11px;background:var(--acc);display:grid;place-items:center;color:#fff}
+.auth input{width:100%;margin-top:10px}.auth .big{width:100%;margin-top:16px}.ghost{background:none;border:0;color:var(--mute);width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<div class="win">
+<h1 id="hname">Hunter</h1>
+<div class="top">
+<div class="rank"><svg class="ring" viewBox="0 0 100 100"><defs><linearGradient id="rgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#3fa7ff"/></linearGradient></defs><circle class="rt" cx="50" cy="50" r="44"/><circle id="rg" class="rp" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 100"/></svg><span id="rank">E</span></div>
+<div class="info"><b>Level <span id="lvl">1</span></b> <span class="sm">· Streak <span id="streak">0 days</span></span>
+<div class="bar"><i id="xpbar"></i></div><div class="sm"><span id="xp">0</span> / <span id="need">100</span> XP</div></div>
+</div>
+</div>
+<div class="win"><h2>Stats</h2>
+<div class="stats">
+<div>Strength <b id="str">10</b></div><div>Agility <b id="agi">10</b></div>
+<div>Vitality <b id="vit">10</b></div><div>Stamina <b id="sta">10</b></div>
+</div></div>
+<div class="win"><h2>Daily quest: Get stronger</h2>
+<div id="quests"></div>
+<button class="big" id="claim" disabled>Claim clear bonus (+50 XP)</button>
+<p class="sm warn" id="penalty"></p>
+</div>
+<div class="win"><h2>Last 7 days</h2><div id="hist" class="row" style="gap:6px"></div><p class="sm" style="margin:8px 0 0">Green: cleared. Blue: rest. Red: missed. Best streak: <b id="best">0 days</b></p></div>
+<div class="win"><h2>Weekly boss: Iron Golem</h2><div class="bar"><i id="bossbar"></i></div><div class="sm"><span id="boss">0</span> / 1000 reps this week · defeat it for +200 XP</div></div>
+<div class="win"><h2>Training tools</h2>
+<div class="row"><span class="name" id="tm">00:00</span><span class="btns" style="margin:0"><button id="tgo">Start</button><button id="trs">Reset</button></span></div>
+<div class="btns"><button id="rest">Rest day: off</button></div>
+<div class="btns" style="flex-wrap:wrap"><input id="cn" placeholder="Custom quest name" style="flex:1;min-width:130px"><input id="cg" type="number" min="1" placeholder="Goal" style="width:80px"><select id="cs"><option value="str">Strength</option><option value="agi">Agility</option><option value="vit">Vitality</option><option value="sta">Stamina</option></select><button id="ca">Add quest</button></div></div>
+<div class="win"><h2>Calorie calculator</h2>
+<div class="btns" style="flex-wrap:wrap"><select id="ki" style="flex:1;min-width:140px"></select><input id="kg" type="number" min="1" placeholder="Grams" style="width:90px"><button id="kadd">Add</button></div>
+<div id="klist"></div>
+<div class="row" style="margin-top:8px"><b id="ktot">Total: 0 kcal</b><button id="kclr">Clear</button></div>
+<div class="btns"><button id="klog">Add to today</button><input id="kgoal" type="number" min="0" placeholder="Daily goal (kcal)" style="flex:1;min-width:0"></div><p class="sm" id="kmac"></p><p class="sm" id="ktoday"></p></div>
+<div class="win"><h2>Recipes</h2><div class="btns" style="margin:0 0 6px"><button id="rw">Western</button><button id="ri">Indian</button></div><div id="rec"></div></div>
+<div class="win"><h2>Progress</h2>
+<div class="btns" style="margin:0 0 8px"><button id="cx1">XP</button><button id="cx2">Calories</button><button id="cx3">Body weight</button></div>
+<div id="chart"></div><p class="sm" id="cnote"></p>
+<div class="btns" style="flex-wrap:wrap"><input id="bwv" type="number" min="1" step="0.1" placeholder="Weight (kg)" style="flex:1;min-width:120px"><button id="bwa">Log weight</button></div></div>
+<div class="win"><h2>Workout log</h2>
+<div class="btns" style="flex-wrap:wrap"><input id="lgn" placeholder="Exercise" style="flex:1;min-width:120px"><input id="lgs" type="number" min="1" placeholder="Sets" style="width:64px"><input id="lgr" type="number" min="1" placeholder="Reps" style="width:64px"><input id="lgw" type="number" min="0" step="0.5" placeholder="kg" style="width:64px"><button id="lga">Log</button></div>
+<div id="lgl" style="margin-top:8px"></div></div>
+<div class="win"><h2>Account</h2><p class="sm" id="encst"></p><div class="btns" style="flex-wrap:wrap"><input id="pw" type="password" placeholder="New password (6+ characters)" style="flex:1;min-width:150px" autocomplete="new-password"><button id="pwset">Change password</button></div><div class="btns"><button id="lout">Sign out</button><button id="pwx">Erase all data</button></div></div>
+<div class="win"><h2>Shadow army</h2><div id="army" class="sm"></div></div>
+<p class="sm" style="text-align:center">Do the real reps, then log them. Progress saves on this device.</p>
+</main>
+<nav id="nav" aria-label="Sections"><button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button><button data-tab="fuel"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>Fuel</button><button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button><button data-tab="me"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
+<div id="lock"><div class="win auth"><div class="brand"><div class="logo">A</div>Arise</div><h1 id="ah">Welcome back</h1><p class="sm" id="asub"></p><input id="an" placeholder="Admin name" autocomplete="username"><input id="upw" type="password" placeholder="Password" autocomplete="current-password"><input id="upw2" type="password" placeholder="Confirm password" autocomplete="new-password"><button class="big" id="unl">Sign in</button><button class="ghost" id="rst">Forgot password</button><p class="sm warn" id="lmsg"></p></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+var QUESTS=[
+{id:"push",name:"Push-ups",goal:100,step:[5,10],stat:"str"},
+{id:"sit",name:"Sit-ups",goal:100,step:[5,10],stat:"vit"},
+{id:"squat",name:"Squats",goal:100,step:[5,10],stat:"agi"},
+{id:"run",name:"Run (minutes)",goal:30,step:[1,5],stat:"sta",time:true}];
+var SH=[[3,"Shadow Scout"],[5,"Shadow Knight"],[8,"Shadow Tank"],[12,"Shadow Mage"],[20,"Shadow Commander"],[30,"Shadow Monarch"]];
+function allQ(){return QUESTS.concat(S.custom)}
+function weekKey(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)}
+var KEY="arise-v1";
+function ds(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function today(){return ds(new Date())}
+function vib(){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+var S={lvl:1,xp:0,stats:{str:10,agi:10,vit:10,sta:10},streak:0,last:"",day:today(),prog:{},claimed:false,penalty:"",custom:[],meal:[],hist:{},best:0,cx:0,cal:0,prot:0,log:[],bw:[],xph:{},calh:{},goal:0,first:"",rest:false,pc:false,week:"",wr:0,boss:false};
+var DEF=JSON.stringify(S),sw=0,NEEDSETUP=false;
+var CK=null,SALT=null,LOCKED=false,chain=Promise.resolve(),ctab=1;
+try{var raw=localStorage.getItem(KEY);if(raw){var o0=JSON.parse(raw);if(o0.enc){LOCKED=true}else{S=Object.assign(S,o0)}}}catch(e){}
+function b64(u){var s="";u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function derive(pw,salt){var m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:200000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+function save(){if(LOCKED||NEEDSETUP)return;var k=CK,salt=SALT,snap=JSON.stringify(S);chain=chain.then(async function(){try{if(k){var iv=crypto.getRandomValues(new Uint8Array(12));var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(snap));localStorage.setItem(KEY,JSON.stringify({enc:1,s:b64(salt),iv:b64(iv),d:b64(new Uint8Array(ct))}))}else{localStorage.setItem(KEY,snap)}}catch(e){if(!sw){sw=1;toast("Progress can’t be saved in this browser")}}})}
+function need(){return S.lvl*100}
+function rankOf(l){return l<5?"E":l<10?"D":l<20?"C":l<30?"B":l<40?"A":"S"}
+function allDone(){return allQ().every(function(q){return (S.prog[q.id]||0)>=q.goal})}
+function rollDay(){
+var t=today();
+if(S.day!==t){
+var yd=new Date();yd.setDate(yd.getDate()-1);var y=ds(yd);
+if(S.day===y&&S.claimed){S.penalty=""}
+else{S.penalty="You missed a day. Streak reset.";S.streak=0}
+if(!S.claimed&&!S.hist[S.day])S.hist[S.day]="miss";S.day=t;S.prog={};S.claimed=false;S.rest=false;S.cx=0;S.cal=0;S.prot=0;save();
+}
+}
+var tq=[],tb=false;
+function toast(m){if(tq.length<4)tq.push(m);if(!tb)nt()}
+function nt(){var m=tq.shift(),t=document.getElementById("toast");if(!m){tb=false;return}tb=true;t.textContent=m;t.className="on";setTimeout(function(){t.className="";setTimeout(nt,250)},1700)}
+function gain(xp){
+S.xp+=xp;var tk=today();S.xph[tk]=(S.xph[tk]||0)+xp;
+while(S.xp>=need()){S.xp-=need();S.lvl++;var sh=SH.filter(function(s){return s[0]===S.lvl})[0];toast("LEVEL UP! Level "+S.lvl+(sh?" · "+sh[1]+" joins you":""))}
+}
+function add(id,n){
+if(S.rest)return;
+var q=allQ().filter(function(x){return x.id===id})[0];if(!q)return;
+var before=S.prog[id]||0;
+if(before>=q.goal)return;
+var now=Math.min(q.goal,before+n);
+var ok=!q.custom||S.cx<3;S.prog[id]=now;if(!q.time&&ok){S.wr+=now-before;if(S.wr>=1000&&!S.boss){S.boss=true;gain(200);toast("Boss defeated! +200 XP")}}
+if(ok)gain(Math.round((now-before)/q.goal*40));
+if(now>=q.goal){if(q.custom)S.cx++;vib();if(ok){S.stats[q.stat]+=2;toast(q.name+" cleared! +2 "+q.stat.toUpperCase())}else toast("Custom quest limit reached today: no XP")}
+save();render();
+}
+function render(){
+document.getElementById("lvl").textContent=S.lvl;
+document.getElementById("rank").textContent=rankOf(S.lvl);
+document.getElementById("streak").textContent=S.streak+(S.streak===1?" day":" days");
+document.getElementById("xp").textContent=S.xp;
+document.getElementById("need").textContent=need();
+document.getElementById("xpbar").style.width=(S.xp/need()*100)+"%";document.getElementById("rg").style.strokeDasharray=(S.xp/need()*100)+" 100";
+["str","agi","vit","sta"].forEach(function(k){document.getElementById(k).textContent=S.stats[k]});
+var h="";
+allQ().forEach(function(q){
+var p=S.prog[q.id]||0,d=p>=q.goal;
+h+='<div class="q'+(d?" done":"")+'"><div class="row"><span class="name">'+esc(q.name)+'</span><span class="sm">'+p+" / "+q.goal+(d?" ✓":"")+'</span></div>'+
+'<div class="bar"><i style="width:'+(p/q.goal*100)+'%"></i></div><div class="btns">'+
+q.step.map(function(n){return '<button data-id="'+q.id+'" data-n="'+n+'" aria-label="Add '+n+' to '+esc(q.name)+'"'+(d?" disabled":"")+'>+'+n+'</button>'}).join("")+(q.custom?'<button data-del="'+q.id+'">Remove</button>':"")+
+'</div></div>';
+});
+var fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.id?[fa.dataset.id,fa.dataset.n]:null;
+if(S.rest)h='<p class="sm">Rest day. Recover well; your streak is safe.</p>';document.getElementById("quests").innerHTML=h;
+if(fk){var nb=document.querySelector('#quests button[data-id="'+fk[0]+'"][data-n="'+fk[1]+'"]');if(nb&&!nb.disabled)nb.focus({preventScroll:true})}
+var c=document.getElementById("claim");
+c.disabled=S.rest||!(allDone()&&!S.claimed);
+c.textContent=S.rest?"Resting today":S.claimed?"Quest cleared for today":"Claim clear bonus (+50 XP)";
+document.getElementById("penalty").textContent=S.penalty;
+document.getElementById("rest").textContent="Rest day: "+(S.rest?"on":"off");
+var hh="";for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=ds(d),v=S.hist[k],pre=!v&&k<S.first,c=v==="clear"?"var(--ok)":v==="rest"?"var(--glow)":(i===0||pre)?"var(--mute)":"var(--warn)";hh+='<div style="flex:1;text-align:center" class="sm"><div title="'+k+'" style="height:30px;border:1px solid '+c+';background:'+(v?c:"transparent")+';opacity:'+(v||i===0?1:pre?.25:.45)+'"></div>'+"SMTWTFS".charAt(d.getDay())+'</div>'}
+document.getElementById("hist").innerHTML=hh;document.getElementById("best").textContent=S.best+(S.best===1?" day":" days");chart();
+document.getElementById("bossbar").style.width=Math.min(100,S.wr/10)+"%";
+document.getElementById("boss").textContent=S.wr+(S.boss?" (defeated)":"");
+document.getElementById("army").innerHTML=SH.map(function(s){return s[0]<=S.lvl?'<div>✓ '+s[1]+'</div>':'<div style="opacity:.5">Level '+s[0]+': ???</div>'}).join("");
+}
+document.getElementById("quests").addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;
+if(b.dataset.del){S.custom=S.custom.filter(function(x){return x.id!==b.dataset.del});delete S.prog[b.dataset.del];save();render();return}
+add(b.dataset.id,+b.dataset.n);
+});
+document.getElementById("claim").addEventListener("click",function(){
+if(!allDone()||S.claimed)return;
+S.claimed=true;S.penalty="";S.hist[S.day]="clear";S.streak++;S.best=Math.max(S.best,S.streak);vib();gain(50);
+toast("Daily quest cleared! +50 XP");save();render();
+});
+function boot(){if(!S.first)S.first=Object.keys(S.hist).sort()[0]||today();var wk=weekKey();if(S.week!==wk){S.week=wk;S.wr=0;S.boss=false}
+rollDay()}
+boot();
+var tacc=0,tst=0,ti=null;function tnow(){return tacc+(ti?Date.now()-tst:0)}
+function tshow(){var s=Math.floor(tnow()/1000);document.getElementById("tm").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+document.getElementById("tgo").onclick=function(){if(ti){tacc=tnow();clearInterval(ti);ti=null;this.textContent="Start"}else{tst=Date.now();ti=setInterval(tshow,250);this.textContent="Pause"}tshow()};
+document.getElementById("trs").onclick=function(){tacc=0;tst=Date.now();tshow()};
+document.getElementById("rest").onclick=function(){if(!S.rest){S.pc=S.claimed;S.rest=true;S.claimed=true;S.hist[S.day]="rest"}else{S.rest=false;S.claimed=S.pc;if(S.pc)S.hist[S.day]="clear";else delete S.hist[S.day]}save();render()};
+document.getElementById("ca").onclick=function(){var n=document.getElementById("cn").value.trim(),g=Math.round(+document.getElementById("cg").value);n=n.slice(0,40);if(!n||!(g>0&&g<=100000)){toast("Enter a name and a goal from 1 to 100000");return}
+S.custom.push({id:"c"+Date.now(),name:n,goal:g,step:[Math.max(1,Math.round(g/20)),Math.max(1,Math.round(g/10))],stat:document.getElementById("cs").value,custom:true});
+document.getElementById("cn").value="";document.getElementById("cg").value="";save();render()};
+var ING={"Chicken breast":165,"Beef mince":250,"Salmon":208,"Egg (about 50 g each)":155,"Paneer":296,"Cheese":402,"Milk":61,"Yogurt":61,"Rice, cooked":130,"Pasta, cooked":158,"Roti / chapati":297,"Bread":265,"Oats":389,"Lentils (dal), cooked":116,"Chickpeas, cooked":164,"Potato":77,"Tomato":18,"Onion":40,"Spinach":23,"Broccoli":34,"Banana":89,"Avocado":160,"Peanut butter":588,"Olive oil":884,"Ghee":900};
+var REC=[
+["Chicken rice bowl","Western",[["Chicken breast",150],["Rice, cooked",180],["Broccoli",100],["Olive oil",8]],"Pan-sear the seasoned chicken 6 minutes per side. Steam the broccoli and serve both over rice with the oil."],
+["Banana peanut oats","Western",[["Oats",50],["Milk",200],["Banana",100],["Peanut butter",15]],"Simmer oats in milk for 5 minutes. Top with sliced banana and peanut butter."],
+["Veggie cheese omelette","Western",[["Egg (about 50 g each)",150],["Spinach",50],["Tomato",50],["Cheese",20],["Olive oil",5]],"Whisk 3 eggs and cook in oil. Add spinach, tomato and cheese, then fold."],
+["Tomato basil pasta","Western",[["Pasta, cooked",200],["Tomato",200],["Onion",50],["Olive oil",10],["Cheese",15]],"Saute onion in oil, add tomato and simmer 10 minutes. Toss with pasta and top with cheese."],
+["Dal tadka with rice","Indian",[["Lentils (dal), cooked",200],["Rice, cooked",180],["Ghee",8],["Onion",40],["Tomato",60]],"Simmer cooked dal with chopped tomato. Heat ghee with cumin and onion, pour it over the dal, and serve with rice."],
+["Paneer bhurji with roti","Indian",[["Paneer",100],["Onion",50],["Tomato",60],["Olive oil",8],["Roti / chapati",80]],"Cook onion, tomato and spices in oil. Crumble in the paneer, cook 3 minutes and serve with roti."],
+["Chana masala","Indian",[["Chickpeas, cooked",200],["Onion",60],["Tomato",100],["Olive oil",10]],"Fry onion and tomato with garam masala and chili until thick. Add chickpeas and simmer 10 minutes."],
+["Egg curry with rice","Indian",[["Egg (about 50 g each)",100],["Onion",60],["Tomato",100],["Olive oil",10],["Rice, cooked",150]],"Hard-boil 2 eggs. Cook onion, tomato and masala into a gravy, add the eggs and simmer 5 minutes. Serve with rice."],
+["Salmon with roast potatoes","Western",[["Salmon",150],["Potato",200],["Broccoli",100],["Olive oil",8]],"Roast potato wedges at 200 C for 25 minutes. Pan-sear the salmon 4 minutes per side and steam the broccoli."],
+["Avocado egg toast","Western",[["Bread",60],["Avocado",70],["Egg (about 50 g each)",50],["Yogurt",100]],"Toast the bread, mash the avocado on top and add a boiled egg. Serve with yogurt on the side."],
+["Beef veggie stir fry","Western",[["Beef mince",120],["Rice, cooked",150],["Broccoli",100],["Onion",40],["Olive oil",8]],"Brown the mince with onion in oil, add broccoli for 4 minutes and serve over rice."],
+["Aloo tomato sabzi with roti","Indian",[["Potato",200],["Tomato",80],["Onion",40],["Olive oil",10],["Roti / chapati",80]],"Cook onion and tomato with turmeric and cumin. Add diced potato and a splash of water, cover and cook 15 minutes. Serve with roti."],
+["Palak paneer with roti","Indian",[["Spinach",200],["Paneer",100],["Onion",50],["Tomato",50],["Ghee",8],["Roti / chapati",80]],"Blanch and blend the spinach. Cook onion and tomato in ghee, add the puree and paneer cubes and simmer 5 minutes."],
+["Masala oats","Indian",[["Oats",50],["Onion",40],["Tomato",60],["Spinach",30],["Olive oil",5]],"Saute onion, tomato and spinach with cumin and chili. Add oats and water and cook 5 minutes."],
+["Curd rice","Indian",[["Rice, cooked",150],["Yogurt",150],["Ghee",3]],"Mix cooled rice with yogurt and a pinch of salt. Top with mustard seeds fried in ghee."]];
+function kc(n,g){return Math.round(ING[n]*g/100)}
+var MAC={"Chicken breast":[31,0,3.6],"Beef mince":[17,0,20],"Salmon":[20,0,13],"Egg (about 50 g each)":[13,1,11],"Paneer":[18,3,23],"Cheese":[25,1,33],"Milk":[3.2,4.8,3.3],"Yogurt":[3.5,4.7,3.3],"Rice, cooked":[2.7,28,0.3],"Pasta, cooked":[5.8,31,0.9],"Roti / chapati":[11,46,7],"Bread":[9,49,3.2],"Oats":[17,66,7],"Lentils (dal), cooked":[9,20,0.4],"Chickpeas, cooked":[8.9,27,2.6],"Potato":[2,17,0.1],"Tomato":[0.9,3.9,0.2],"Onion":[1.1,9,0.1],"Spinach":[2.9,3.6,0.4],"Broccoli":[2.8,7,0.4],"Banana":[1.1,23,0.3],"Avocado":[2,9,15],"Peanut butter":[25,20,50],"Olive oil":[0,0,100],"Ghee":[0,0,100]};
+function mp(p){var t=[0,0,0];p.forEach(function(x){var m=MAC[x[0]],f=x[1]/100;t[0]+=m[0]*f;t[1]+=m[1]*f;t[2]+=m[2]*f});return t}
+function mtxt(p){var t=mp(p);return "Protein "+Math.round(t[0])+" g, carbs "+Math.round(t[1])+" g, fat "+Math.round(t[2])+" g"}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rcal(r){return r[2].reduce(function(a,i){return a+kc(i[0],i[1])},0)}
+var cui="Western";
+function renderCal(){
+var ki=document.getElementById("ki");
+if(!ki.options.length)ki.innerHTML=Object.keys(ING).map(function(k){return '<option>'+k+'</option>'}).join("");
+var t=0,h="";
+S.meal.forEach(function(m,i){var c=kc(m.n,m.g);t+=c;h+='<div class="row sm" style="margin-bottom:4px"><span>'+m.n+', '+m.g+' g: '+c+' kcal</span><button data-ki="'+i+'">Remove</button></div>'});
+document.getElementById("klist").innerHTML=h||'<p class="sm">Pick an ingredient and grams. Calories use standard values per 100 g.</p>';
+document.getElementById("ktot").textContent="Total: "+t+" kcal";
+document.getElementById("kmac").textContent=mtxt(S.meal.map(function(m){return [m.n,m.g]}));
+document.getElementById("ktoday").textContent="Today: "+S.cal+" kcal, "+Math.round(S.prot)+" g protein"+(S.goal?", goal "+S.goal+" kcal":"");
+var kg2=document.getElementById("kgoal");if(document.activeElement!==kg2)kg2.value=S.goal||"";
+document.getElementById("rec").innerHTML=REC.filter(function(r){return r[1]===cui}).map(function(r){return '<div class="q"><div class="row"><span class="name">'+r[0]+'</span><span class="sm">'+rcal(r)+' kcal</span></div><div class="sm">'+mtxt(r[2])+'</div><div class="sm">'+r[2].map(function(x){return x[0]+' '+x[1]+' g'}).join(", ")+'</div><div class="sm">'+r[3]+'</div><div class="btns"><button data-rl="'+REC.indexOf(r)+'">Load into calculator</button></div></div>'}).join("");
+document.getElementById("rw").style.background=cui==="Western"?"#1a2d78":"";
+document.getElementById("ri").style.background=cui==="Indian"?"#1a2d78":"";
+}
+document.getElementById("kadd").onclick=function(){var g=Math.round(+document.getElementById("kg").value);if(!(g>0&&g<=5000)){toast("Enter grams from 1 to 5000");return}S.meal.push({n:document.getElementById("ki").value,g:g});document.getElementById("kg").value="";save();renderCal()};
+document.getElementById("kclr").onclick=function(){S.meal=[];save();renderCal()};
+document.getElementById("klog").onclick=function(){var t=S.meal.reduce(function(a,m){return a+kc(m.n,m.g)},0);if(!t){toast("Add ingredients first");return}var pr=mp(S.meal.map(function(m){return [m.n,m.g]}))[0];S.cal+=t;S.prot+=pr;S.calh[today()]=S.cal;S.meal=[];save();renderCal();toast("Added "+t+" kcal to today")};
+document.getElementById("kgoal").onchange=function(){S.goal=Math.min(20000,Math.max(0,Math.round(+this.value)||0));save();renderCal()};
+document.getElementById("rw").onclick=function(){cui="Western";renderCal()};
+document.getElementById("ri").onclick=function(){cui="Indian";renderCal()};
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+if(b.dataset.ki!==undefined){S.meal.splice(+b.dataset.ki,1);save();renderCal()}
+if(b.dataset.rl!==undefined){S.meal=REC[+b.dataset.rl][2].map(function(x){return {n:x[0],g:x[1]}});save();renderCal();toast("Recipe loaded")}});
+renderCal();render();
+function encUI(){document.getElementById("encst").textContent=CK?"Your progress is encrypted on this device.":"Your progress is saved unencrypted on this device. Set a passcode to encrypt it."}
+function unlockUI(){LOCKED=false;document.getElementById("lock").className="";document.getElementById("upw").value="";boot();render();renderCal();renderLog();encUI()}
+document.getElementById("unl").onclick=async function(){try{var o=JSON.parse(localStorage.getItem(KEY)),salt=unb64(o.s),k=await derive(document.getElementById("upw").value,salt);var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},k,unb64(o.d));S=Object.assign(S,JSON.parse(new TextDecoder().decode(pt)));CK=k;SALT=salt;unlockUI()}catch(e){document.getElementById("lmsg").textContent="Wrong passcode."}};
+var rc=0;document.getElementById("rst").onclick=function(){if(!rc){rc=1;this.textContent="Tap again to erase all data";return}try{localStorage.removeItem(KEY)}catch(e){}CK=null;unlockUI()};
+document.getElementById("pwset").onclick=async function(){var pw=document.getElementById("pw").value;if(pw.length<4){toast("Use at least 4 characters");return}if(!(window.crypto&&crypto.subtle)){toast("Encryption is not available in this browser");return}var bt=this;bt.disabled=true;try{var sl=crypto.getRandomValues(new Uint8Array(16)),nk=await derive(pw,sl);SALT=sl;CK=nk;document.getElementById("pw").value="";save();encUI();toast("Data encrypted")}catch(e){toast("Could not encrypt data")}bt.disabled=false};
+
+function renderLog(){var h="";S.log.slice(-6).reverse().forEach(function(e){h+='<div class="sm" style="margin-bottom:3px">'+e.d.slice(5)+' '+esc(e.n)+': '+e.s+' x '+e.r+(e.w?' at '+e.w+' kg':'')+(e.pb?' (new best)':'')+'</div>'});document.getElementById("lgl").innerHTML=h||'<p class="sm">Log your sets to track personal bests.</p>'}
+document.getElementById("lga").onclick=function(){var n=document.getElementById("lgn").value.trim(),s=Math.round(+document.getElementById("lgs").value),r=Math.round(+document.getElementById("lgr").value),w=+document.getElementById("lgw").value||0;
+n=n.slice(0,40);if(!n||!(s>0&&s<=100)||!(r>0&&r<=1000)||w<0||w>1000){toast("Check the exercise, sets, reps and kg");return}
+var best=S.log.filter(function(e){return e.n.toLowerCase()===n.toLowerCase()}).reduce(function(a,e){return Math.max(a,e.w)},0);
+var pb=w>0&&best>0&&w>best;S.log.push({d:today(),n:n,s:s,r:r,w:w,pb:pb});if(S.log.length>200)S.log.shift();
+if(pb){toast("New personal best: "+w+" kg");vib()}
+["lgn","lgs","lgr","lgw"].forEach(function(i){document.getElementById(i).value=""});save();renderLog()};
+function chart(){
+var pts=[],lab=[],line=ctab===3,col=line?'#35e0a1':'#4d8dff',note='';
+if(line){var a=S.bw.slice(-10);pts=a.map(function(e){return e.w});lab=a.map(function(e){return e.d.slice(8)});if(a.length){var df=a[a.length-1].w-a[0].w;note='Latest '+a[a.length-1].w+' kg'+(a.length>1?', change '+(df>0?'+':'')+df.toFixed(1)+' kg':'')}else note='No weight logged yet.'}
+else{for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);pts.push((ctab===1?S.xph:S.calh)[ds(d)]||0);lab.push('SMTWTFS'.charAt(d.getDay()))}note=ctab===1?'XP earned per day':'Calories logged per day'}
+var W=300,H=110,n=pts.length,max=Math.max.apply(null,pts.concat([1])),min=line&&n?Math.min.apply(null,pts):0,rng=(max-min)||1,s='<svg viewBox="0 0 300 140" width="100%" role="img" aria-label="'+note+'">';
+if(!line){var bw=W/7;pts.forEach(function(v,i){var h=Math.round(v/max*H),mx=i*bw+bw/2;s+='<rect x="'+(i*bw+6)+'" y="'+(H-h+8)+'" width="'+(bw-12)+'" height="'+h+'" fill="'+col+'"/><text x="'+mx+'" y="136" fill="#8d9bc4" font-size="11" text-anchor="middle">'+lab[i]+'</text>'+(v?'<text x="'+mx+'" y="'+(H-h+4)+'" fill="#e6eeff" font-size="10" text-anchor="middle">'+v+'</text>':'')})}
+else if(n){var xs=function(i){return n>1?12+i*(W-24)/(n-1):W/2},ys=function(v){return 14+(max-v)/rng*(H-14)};s+='<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts.map(function(v,i){return xs(i)+','+ys(v)}).join(' ')+'"/>';pts.forEach(function(v,i){s+='<circle cx="'+xs(i)+'" cy="'+ys(v)+'" r="3" fill="'+col+'"/><text x="'+xs(i)+'" y="136" fill="#8d9bc4" font-size="10" text-anchor="middle">'+lab[i]+'</text>'})}
+document.getElementById('chart').innerHTML=s+'</svg>';document.getElementById('cnote').textContent=note;
+[1,2,3].forEach(function(t){document.getElementById('cx'+t).style.background=ctab===t?'#1a2d78':''})}
+[1,2,3].forEach(function(t){document.getElementById('cx'+t).onclick=function(){ctab=t;chart()}});
+document.getElementById('bwa').onclick=function(){var w=+document.getElementById('bwv').value;if(!(w>0&&w<500)){toast('Enter your weight in kg');return}var t=today();S.bw=S.bw.filter(function(e){return e.d!==t});S.bw.push({d:t,w:Math.round(w*10)/10});if(S.bw.length>90)S.bw.shift();document.getElementById('bwv').value='';ctab=3;save();chart();toast('Weight logged')};
+renderLog();encUI();if(LOCKED){document.getElementById("lock").className="on";document.getElementById("upw").focus()}
+function tick(){if(LOCKED)return;var d0=S.day,w0=S.week;boot();if(S.day!==d0||S.week!==w0){save();render();renderCal()}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){tick();tshow()}});
+setInterval(tick,30000);
+[["upw","unl"],["pw","pwset"],["kg","kadd"],["bwv","bwa"],["cn","ca"],["lgw","lga"]].forEach(function(p){document.getElementById(p[0]).addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById(p[1]).click()})});
+var AL={ki:"Ingredient",cs:"Stat to raise"};document.querySelectorAll("input,select").forEach(function(e){e.setAttribute("aria-label",AL[e.id]||e.placeholder)});
+var xc=0;document.getElementById("pwx").onclick=function(){var b=this;if(!xc){xc=1;b.textContent="Tap again to erase";setTimeout(function(){xc=0;b.textContent="Erase all data"},4000);return}xc=0;b.textContent="Erase all data";chain=chain.then(function(){try{localStorage.removeItem(KEY)}catch(e){}});CK=null;SALT=null;S=JSON.parse(DEF);boot();render();renderCal();renderLog();encUI();toast("All data erased")};
+var NK="arise-admin";
+function AN(){try{return localStorage.getItem(NK)||""}catch(e){return ""}}
+function $(i){return document.getElementById(i)}
+NEEDSETUP=!LOCKED&&!AN();
+var TM=["home","home","home","home","home","train","fuel","fuel","prog","train","me","prog"];
+function showTab(t){document.querySelectorAll("main .win").forEach(function(w,i){w.style.display=TM[i]===t?"":"none"});document.querySelectorAll("#nav button").forEach(function(b){b.className=b.dataset.tab===t?"on":""});window.scrollTo(0,0)}
+document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
+function showAuth(){var st=NEEDSETUP;$("lock").className="on";$("ah").textContent=st?"Create your account":"Welcome back";$("asub").textContent=st?"Choose an admin name and a password. Your data is encrypted with it on this device.":"Sign in to continue your training.";$("upw2").style.display=st?"":"none";$("unl").textContent=st?"Create account":"Sign in";$("rst").style.display=st?"none":"";$("an").value=st?"":AN();$("upw").value="";$("upw2").value="";$("lmsg").textContent="";(st?$("an"):$("upw")).focus()}
+function applyUser(){$("hname").textContent=S.admin||"Hunter"}
+function encUI(){$("encst").textContent="Signed in as "+(S.admin||"admin")+". Your progress is encrypted on this device."}
+function enterApp(){NEEDSETUP=false;LOCKED=false;$("lock").className="";$("upw").value="";$("upw2").value="";boot();render();renderCal();renderLog();encUI();applyUser();showTab("home")}
+$("unl").onclick=async function(){var nm=$("an").value.trim(),pw=$("upw").value,msg=$("lmsg"),btn=this;msg.textContent="";
+if(!(window.crypto&&crypto.subtle)){msg.textContent="This browser can’t encrypt data. Use a modern browser.";return}
+btn.disabled=true;
+try{await chain;
+if(NEEDSETUP){if(nm.length<2||nm.length>24){msg.textContent="Admin name must be 2 to 24 characters.";return}if(pw.length<6){msg.textContent="Password must be at least 6 characters.";return}if(pw!==$("upw2").value){msg.textContent="Passwords don’t match.";return}
+var sl=crypto.getRandomValues(new Uint8Array(16)),nk=await derive(pw,sl);SALT=sl;CK=nk;S.admin=nm;try{localStorage.setItem(NK,nm)}catch(e){}NEEDSETUP=false;save();enterApp()}
+else{var st0=AN();if(st0&&nm.toLowerCase()!==st0.toLowerCase()){msg.textContent="Wrong admin name or password.";return}
+var o=JSON.parse(localStorage.getItem(KEY)),salt=unb64(o.s),k=await derive(pw,salt),pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},k,unb64(o.d));
+S=Object.assign(S,JSON.parse(new TextDecoder().decode(pt)));CK=k;SALT=salt;if(!S.admin)S.admin=st0||nm||"Admin";if(!st0){try{localStorage.setItem(NK,S.admin)}catch(e){}}enterApp()}}
+catch(e){msg.textContent="Wrong admin name or password."}finally{btn.disabled=false}};
+var rc2=0;$("rst").onclick=function(){var b=this;if(!rc2){rc2=1;b.textContent="Tap again to erase all data";setTimeout(function(){rc2=0;b.textContent="Forgot password"},4000);return}rc2=0;b.textContent="Forgot password";chain=chain.then(function(){try{localStorage.removeItem(KEY);localStorage.removeItem(NK)}catch(e){}});CK=null;SALT=null;S=JSON.parse(DEF);LOCKED=false;NEEDSETUP=true;showAuth()};
+$("pwset").onclick=async function(){var pw=$("pw").value,bt=this;if(pw.length<6){toast("Use at least 6 characters");return}bt.disabled=true;try{var sl=crypto.getRandomValues(new Uint8Array(16)),nk=await derive(pw,sl);SALT=sl;CK=nk;$("pw").value="";save();toast("Password changed")}catch(e){toast("Could not change password")}bt.disabled=false};
+$("lout").onclick=function(){S=JSON.parse(DEF);CK=null;SALT=null;LOCKED=true;showAuth();render();renderCal();renderLog();applyUser();showTab("home")};
+var xc2=0;$("pwx").onclick=function(){var b=this;if(!xc2){xc2=1;b.textContent="Tap again to erase";setTimeout(function(){xc2=0;b.textContent="Erase all data"},4000);return}xc2=0;b.textContent="Erase all data";chain=chain.then(function(){try{localStorage.removeItem(KEY);localStorage.removeItem(NK)}catch(e){}});CK=null;SALT=null;S=JSON.parse(DEF);NEEDSETUP=true;render();renderCal();renderLog();applyUser();showAuth()};
+[["an","unl"],["upw2","unl"]].forEach(function(p){$(p[0]).addEventListener("keydown",function(e){if(e.key==="Enter")$(p[1]).click()})});
+applyUser();showTab("home");if(LOCKED||NEEDSETUP)showAuth();
+render();
+</script>
+</body>
+</html>
