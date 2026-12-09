@@ -75,6 +75,10 @@ input,select{border-radius:12px;background:#0b0e1a;border:1px solid var(--line);
 /* Trading journal */
 .jgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.jfield{display:flex;flex-direction:column;gap:5px;min-width:0}.jfield.full{grid-column:1/-1}.jfield label{font-size:12px;color:var(--mute)}.jfield input,.jfield select,.jfield textarea{width:100%;min-width:0}.jfield textarea{font:inherit;background:#0b0e1a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:76px}.jstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jstat{padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff06}.jstat span{display:block;font-size:11px;color:var(--mute)}.jstat b{display:block;font:700 21px 'Sora',sans-serif;margin-top:4px;overflow-wrap:anywhere}.jmuted{font-size:12px;color:var(--mute)}.jtrade{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:9px;background:#ffffff05}.jshots{display:flex;gap:7px;overflow-x:auto;margin-top:8px}.jshots img{width:90px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.jpos{color:var(--ok)}.jneg{color:var(--warn)}.jsection{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.jinline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jinline>*{flex:1;min-width:90px}.jtag{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--mute)}#journal button{font-size:13px}#journal .big{width:100%}@media(min-width:420px){.jstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+/* Elite trading discipline */
+#jdPanel{border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:14px;background:linear-gradient(145deg,#1c2335,#111522)}#jdPanel .jdgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}#jdPanel .jdfield{display:flex;flex-direction:column;gap:5px}#jdPanel .jdfield.full{grid-column:1/-1}#jdPanel .jdfield label{font-size:12px;color:var(--mute)}#jdPanel input,#jdPanel select,#jdPanel textarea{width:100%;min-width:0}#jdPanel textarea{min-height:65px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0b0e1a;color:var(--text);font:inherit}#jdPanel .jdscore{font-size:32px;font-weight:800}#jdPanel .jdcard{padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}#jdPanel .jdlog{padding:10px 0;border-bottom:1px solid var(--line)}#jdPanel .jdmuted{font-size:12px;color:var(--mute)}#jdPanel .jdactions{display:flex;gap:7px;flex-wrap:wrap}#jdPanel button{font-size:12px}
+
 </style>
 </head>
 <body>
@@ -190,6 +194,59 @@ input,select{border-radius:12px;background:#0b0e1a;border:1px solid var(--line);
 <div class="jsection jinline"><button id="jtExport">Export journal backup</button><button id="jtImportBtn">Import backup</button><input id="jtImport" type="file" accept="application/json" style="display:none"></div>
 <p class="jmuted">Export includes trade records and screenshot files. Keep a backup before clearing app data or moving to another phone.</p>
 </div>
+
+<div id="jdPanel">
+<div class="row" style="align-items:center;justify-content:space-between"><h2>Elite Trading Discipline</h2><span class="jtag">ELITE MODE</span></div>
+<p class="jmuted">This system holds you accountable for process violations, not market outcomes. A valid losing trade is never a violation. This journal cannot block your broker or execute trades.</p>
+<div class="jdgrid">
+<div class="jdcard"><div class="jdmuted">Discipline score</div><div class="jdscore" id="jdScore">100</div><div class="jdmuted">Starts at 100. Repeated violations reduce it.</div></div>
+<div class="jdcard"><div class="jdmuted">Current violation streak</div><div class="jdscore" id="jdStreak">0</div><div class="jdmuted">Consecutive logged violation days</div></div>
+<div class="jdcard"><div class="jdmuted">Open actions</div><div class="jdscore" id="jdOpen">0</div></div>
+<div class="jdcard"><div class="jdmuted">Violations this week</div><div class="jdscore" id="jdWeek">0</div></div>
+</div>
+<div class="jsection">
+<h3>Log a rule violation</h3>
+<div class="jdgrid">
+<div class="jdfield"><label for="jdRule">What happened?</label><select id="jdRule"><option value="checklist">Skipped pre-trade checklist</option><option value="early">Entered before confirmation / FOMO</option><option value="setup">Traded outside planned setup</option><option value="sl">Moved or widened stop loss impulsively</option><option value="risk">Exceeded planned risk</option><option value="revenge">Revenge traded</option><option value="limit">Traded after daily loss limit</option><option value="other">Other rule violation</option></select></div>
+<div class="jdfield"><label for="jdWhen">When?</label><input id="jdWhen" type="datetime-local"></div>
+<div class="jdfield full"><label for="jdExplain">What triggered it?</label><textarea id="jdExplain" placeholder="Be factual. What did you think or feel? What rule did you ignore?"></textarea></div>
+</div>
+<div id="jdPenalty" class="jdcard" style="margin:10px 0"><b>Suggested consequence</b><p class="jdmuted" id="jdPenaltyText">Choose a violation to see its accountability action.</p></div>
+<button id="jdLog" class="big">Log violation and assign action</button>
+</div>
+<div class="jsection">
+<h3>Daily pre-trade commitment</h3>
+<p class="jdmuted">Complete this before your first trade. It is a self-check, not a guarantee of profitable decisions.</p>
+<div id="jdChecklist" class="jdgrid">
+<label><input type="checkbox" value="setup"> I have a defined setup and entry trigger.</label>
+<label><input type="checkbox" value="risk"> Risk amount is calculated from current account size.</label>
+<label><input type="checkbox" value="sl"> Stop loss and invalidation are defined.</label>
+<label><input type="checkbox" value="limit"> Daily loss limit and stop-trading condition are clear.</label>
+<label><input type="checkbox" value="state"> I am calm and not revenge trading.</label>
+<label><input type="checkbox" value="news"> I checked relevant news and session conditions.</label>
+</div>
+<div class="jdactions" style="margin-top:9px"><button id="jdCommit">Save today's commitment</button><span class="jdmuted" id="jdCommitStatus"></span></div>
+</div>
+<div class="jsection">
+<h3>Accountability actions</h3>
+<p class="jdmuted">Movement is optional and must be comfortable. Never exercise through pain, dizziness, injury or illness. Choose the reflection alternative instead. Cooldowns are recommendations you must follow manually on your broker.</p>
+<div id="jdActions"><p class="jdmuted">No open actions. Keep it that way by following your plan.</p></div>
+</div>
+<div class="jsection">
+<h3>Weekly psychology review</h3>
+<div class="jdcard">
+<div class="jdmuted">Write one honest review of your behaviour this week.</div>
+<textarea id="jdWeekly" placeholder="Which trigger repeated? What rule was hardest to follow? What one change will I test next week?"></textarea>
+<button id="jdSaveWeekly" style="margin-top:8px">Save weekly review</button>
+<div class="jdmuted" id="jdWeeklyStatus"></div>
+</div>
+</div>
+<div class="jsection">
+<h3>Violation history</h3>
+<div id="jdHistory"><p class="jdmuted">No violations logged.</p></div>
+</div>
+</div>
+
 <div class="jsection">
 <h2>Trade history</h2>
 <div class="jinline"><input id="jtFilter" placeholder="Filter pair or setup"><select id="jtResultFilter"><option value="all">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="breakeven">Breakeven</option></select></div>
@@ -452,6 +509,45 @@ el("jtImportBtn").onclick=function(){el("jtImport").click()};
 el("jtImport").onchange=async function(){var file=this.files&&this.files[0];if(!file)return;try{var data=JSON.parse(await file.text());if(data.format!=="arise-trading-journal"||!Array.isArray(data.trades)||!Array.isArray(data.shots))throw new Error("This is not an Arise journal backup.");if(!confirm("Import "+data.trades.length+" trades and "+data.shots.length+" screenshots? Existing records with the same IDs will be replaced."))return;for(var i=0;i<data.trades.length;i++)await put("trades",data.trades[i]);for(var j=0;j<data.shots.length;j++){var s=data.shots[j],blob=await (await fetch(s.data)).blob();await put("shots",{id:s.id,tradeId:s.tradeId,stage:s.stage,caption:s.caption,name:s.name,type:s.type,createdAt:s.createdAt,blob:blob})}if(data.settings)await put("settings",data.settings);await loadSettings();await refresh();toast("Journal backup imported")}catch(e){toast(e.message||"Import failed")}finally{this.value=""}};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 openDB().then(async function(){await loadSettings();await refresh()}).catch(function(e){el("jtFormMsg").textContent="Trading Journal storage is unavailable in this browser: "+(e.message||"IndexedDB error")});
+})();
+
+
+/* Elite discipline accountability: independent local IndexedDB. */
+(function(){
+"use strict";
+var DB="arise-elite-discipline",db=null,events=[],reviews=[];
+function e(id){return document.getElementById(id)}
+function localDate(){var d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
+e("jdWhen").value=localDate();
+var rules={
+checklist:{label:"Skipped pre-trade checklist",level:"minor",points:1,action:"Complete the missed checklist and write a two-sentence review. Optional gentle movement: 10 comfortable squats or 5 wall push-ups. Reflection-only is equally valid."},
+early:{label:"Entered before confirmation / FOMO",level:"minor",points:1,action:"Take a 15-minute screen break, record the trigger and wait for a fully valid setup. Optional gentle movement: 10 comfortable squats or 5 wall push-ups."},
+setup:{label:"Traded outside planned setup",level:"major",points:3,action:"Stop opening new trades for the current session. Complete a written setup-vs-entry review before the next session."},
+sl:{label:"Moved or widened stop loss impulsively",level:"major",points:3,action:"Stop trading for the current session. Review the original invalidation and document why the stop was changed. Do not increase risk to avoid accepting a loss."},
+risk:{label:"Exceeded planned risk",level:"critical",points:5,action:"Stop trading for the session. Review position sizing and the account-based risk calculation before the next session. No compensating trade."},
+revenge:{label:"Revenge traded",level:"critical",points:5,action:"End trading for the session. Step away from the platform and complete a written trigger analysis before trading again."},
+limit:{label:"Traded after daily loss limit",level:"critical",points:5,action:"End trading for the session. Review the loss limit and the decision to continue. Resume only at the next planned session after a fresh checklist."},
+other:{label:"Other rule violation",level:"major",points:3,action:"Pause trading for 15 minutes and write what rule was broken, what triggered it and what you will change."}
+};
+function open(){return new Promise(function(resolve,reject){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains("events"))d.createObjectStore("events",{keyPath:"id"});if(!d.objectStoreNames.contains("reviews"))d.createObjectStore("reviews",{keyPath:"date"})};r.onsuccess=function(){db=r.result;resolve()};r.onerror=function(){reject(r.error)}})}
+function getAll(n){return new Promise(function(res,rej){var r=db.transaction(n).objectStore(n).getAll();r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function put(n,v){return new Promise(function(res,rej){var r=db.transaction(n,"readwrite").objectStore(n).put(v);r.onsuccess=function(){res()};r.onerror=function(){rej(r.error)}})}
+function del(n,k){return new Promise(function(res,rej){var r=db.transaction(n,"readwrite").objectStore(n).delete(k);r.onsuccess=function(){res()};r.onerror=function(){rej(r.error)}})}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function score(){return Math.max(0,100-events.reduce(function(s,x){return s+x.points},0)*5)}
+function streak(){var days=Array.from(new Set(events.map(function(x){return x.date.slice(0,10)}))).sort().reverse();if(!days.length)return 0;var count=0,d=new Date();d.setHours(0,0,0,0);var today=d.toISOString().slice(0,10);if(days[0]!==today){d.setDate(d.getDate()-1);if(days[0]!==d.toISOString().slice(0,10))return 0}for(var i=0;i<days.length;i++){var expect=new Date(d);expect.setDate(expect.getDate()-i);if(days[i]!==expect.toISOString().slice(0,10))break;count++}return count}
+function render(){e("jdScore").textContent=score();e("jdStreak").textContent=streak();e("jdOpen").textContent=events.filter(function(x){return !x.done}).length;var ws=weekStart();e("jdWeek").textContent=events.filter(function(x){return new Date(x.date)>=ws}).length;
+var open=events.filter(function(x){return !x.done});e("jdActions").innerHTML=open.length?open.map(function(x){return '<div class="jdlog"><b>'+esc(x.label)+' <span class="jtag">'+esc(x.level)+'</span></b><div class="jdmuted">'+esc(x.date.replace("T"," "))+' · '+x.points+' discipline points</div><p class="jdmuted">'+esc(x.action)+'</p><div class="jdactions"><button data-done="'+esc(x.id)+'">Mark action completed</button></div></div>'}).join(""):'<p class="jdmuted">No open actions. Keep it that way by following your plan.</p>';
+e("jdHistory").innerHTML=events.length?events.slice().reverse().map(function(x){return '<div class="jdlog"><div class="row" style="justify-content:space-between"><b>'+esc(x.label)+'</b><span class="jtag">'+esc(x.level)+' · -'+x.points+'</span></div><div class="jdmuted">'+esc(x.date.replace("T"," "))+'</div>'+(x.explain?'<p class="jdmuted">'+esc(x.explain)+'</p>':'')+'<div class="jdmuted">Action: '+(x.done?"Completed":"Open")+'</div></div>'}).join(""):'<p class="jdmuted">No violations logged. A valid losing trade does not count as a violation.</p>';
+}
+function showPenalty(){var r=rules[e("jdRule").value];e("jdPenaltyText").textContent=r.level.toUpperCase()+" · "+r.points+" points. "+r.action}
+e("jdRule").addEventListener("change",showPenalty);showPenalty();
+e("jdLog").onclick=async function(){var r=rules[e("jdRule").value],item={id:"v"+Date.now()+"-"+Math.random().toString(36).slice(2,6),date:e("jdWhen").value||localDate(),label:r.label,level:r.level,points:r.points,action:r.action,explain:e("jdExplain").value.trim(),done:false};if(!confirm("Log this rule violation and assign the suggested accountability action? This is not a penalty for losing a valid trade."))return;try{await put("events",item);events.push(item);e("jdExplain").value="";e("jdWhen").value=localDate();render();toast("Violation recorded. Follow the accountability action.")}catch(err){toast("Could not save discipline record")}};
+e("jdActions").addEventListener("click",async function(ev){var b=ev.target.closest("[data-done]");if(!b)return;var item=events.find(function(x){return x.id===b.dataset.done});if(!item)return;item.done=true;item.completedAt=new Date().toISOString();await put("events",item);render();toast("Action marked complete")});
+e("jdCommit").onclick=async function(){var checks=Array.from(e("jdChecklist").querySelectorAll("input[type=checkbox]")),checked=checks.filter(function(x){return x.checked}).length,all=checked===checks.length,day=new Date().toISOString().slice(0,10);await put("reviews",{date:day,type:"commitment",checked:checked,total:checks.length,complete:all,updatedAt:new Date().toISOString()});e("jdCommitStatus").textContent=checked+"/"+checks.length+" checks completed"+(all?" · Commitment saved":" · Finish the remaining checks before trading");toast(all?"Daily commitment saved":"Partial checklist saved")};
+e("jdSaveWeekly").onclick=async function(){var val=e("jdWeekly").value.trim();if(val.length<20){e("jdWeeklyStatus").textContent="Write at least a few honest sentences before saving.";return}var day=new Date().toISOString().slice(0,10);await put("reviews",{date:day,type:"weekly",text:val,updatedAt:new Date().toISOString()});e("jdWeeklyStatus").textContent="Weekly review saved on this device.";toast("Weekly psychology review saved")};
+open().then(async function(){events=(await getAll("events")).sort(function(a,b){return a.date.localeCompare(b.date)});reviews=await getAll("reviews");var last=reviews.filter(function(x){return x.type==="weekly"}).sort(function(a,b){return b.date.localeCompare(a.date)})[0];if(last)e("jdWeekly").value=last.text||"";var today=reviews.find(function(x){return x.date===new Date().toISOString().slice(0,10)&&x.type==="commitment"});if(today){e("jdCommitStatus").textContent=today.checked+"/"+today.total+" checks saved today";Array.from(e("jdChecklist").querySelectorAll("input")).slice(0,today.checked).forEach(function(x){x.checked=true})}render()}).catch(function(){e("jdHistory").textContent="Discipline storage is unavailable in this browser."});
 })();
 
 </script>
