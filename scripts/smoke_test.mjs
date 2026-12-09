@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
@@ -38,6 +39,36 @@ try {
   await page.locator("#jaRisk").fill("0.5");
   await page.locator("#jaRisk").dispatchEvent("input");
   await page.waitForFunction(() => document.querySelector("#jaRiskAmt").value === "25.00");
+
+  // Save a complete trade with a screenshot, inspect the calendar, then export/import backup.
+  await page.locator("#jtPair").fill("EURUSD");
+  await page.locator("#jtPL").fill("25");
+  await page.locator("#jtShots").setInputFiles({
+    name: "chart.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2ioAAAAASUVORK5CYII=", "base64")
+  });
+  const tradeDay = (await page.locator("#jtDate").inputValue()).slice(0, 10);
+  await page.locator("#jtSave").click();
+  await page.waitForFunction(() => document.querySelector("#jtHistory").textContent.includes("EURUSD"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelectorAll("#jtHistory img").length === 1, null, { timeout: 10000 });
+  assert.equal(await page.locator("#jmTrades").textContent(), "1");
+  await page.locator('#jxCalendar [data-jday="' + tradeDay + '"]').click();
+  await page.waitForFunction(() => document.querySelector("#jxDayDetail").textContent.includes("EURUSD"));
+
+  const downloadReady = page.waitForEvent("download");
+  await page.locator("#jtExport").click();
+  const backupDownload = await downloadReady;
+  const backupBuffer = await readFile(await backupDownload.path());
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#jtImport").setInputFiles({
+    name: "arise-journal-backup.json",
+    mimeType: "application/json",
+    buffer: backupBuffer
+  });
+  await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("Journal backup imported"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll("#jtHistory img").length === 1);
+
   await page.locator("#jmTitle").fill("Automated smoke test");
   await page.locator("#jmBody").fill("Checking manual journal persistence and rendering.");
   await page.locator("#jmSave").click();
@@ -55,7 +86,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"), null, { timeout: 5000 });
 
   if (pageErrors.length) throw new Error("Browser runtime errors:\\n" + pageErrors.join("\\n"));
-  console.log("PASS: first-run setup, encrypted session restore, automatic daily timer, 100-day program, journal risk math, manual notes and discipline checklist.");
+  console.log("PASS: first-run setup, encrypted session restore, automatic daily timer, 100-day program, journal risk math, trade save, screenshot storage, calendar, backup export/import, manual notes and discipline checklist.");
 } finally {
   await browser.close();
 }
