@@ -10,7 +10,7 @@ const baseURL = process.env.ARISE_BASE_URL || "http://127.0.0.1:8765";
 page.on("pageerror", error => pageErrors.push(error.stack || error.message));
 
 try {
-  await page.goto("${baseURL}/index.html", { waitUntil: "networkidle" });
+  await page.goto(`${baseURL}/index.html`, { waitUntil: "networkidle" });
   await page.waitForSelector("#lock.on", { timeout: 10000 });
 
   // First-run account creation and encryption/session persistence.
