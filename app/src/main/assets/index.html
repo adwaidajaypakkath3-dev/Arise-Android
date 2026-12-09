@@ -204,11 +204,11 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <div class="btns"><button id="rest">Rest day: off</button></div>
 <div class="btns" style="flex-wrap:wrap"><input id="cn" placeholder="Custom quest name" style="flex:1;min-width:130px"><input id="cg" type="number" min="1" placeholder="Goal" style="width:80px"><select id="cs"><option value="str">Strength</option><option value="agi">Agility</option><option value="vit">Vitality</option><option value="sta">Stamina</option></select><button id="ca">Add quest</button></div></div>
 <div class="win" id="dayTimerPanel"><h2>Daily Hunter Countdown</h2>
-<p class="sm">A 24-hour focus cycle. Start it when you begin your day or training session.</p>
+<p class="sm">Automatically starts at your local midnight and counts down to the next midnight. A fresh cycle begins every day.</p>
 <div class="daytimer-display" id="dayTimerDisplay" role="timer" aria-live="off">24:00:00</div>
-<div class="daytimer-status sm" id="dayTimerStatus">SYSTEM READY · 24-hour cycle not started</div>
+<div class="daytimer-status sm" id="dayTimerStatus">AUTO-STARTS AT LOCAL MIDNIGHT</div>
 <div class="btns"><button class="big" id="dayTimerStart">Start 24h cycle</button><button id="dayTimerPause" disabled>Pause</button><button id="dayTimerReset">Reset</button></div>
-<p class="sm" id="dayTimerNotice">When the countdown ends, ARISE ONE will show an in-app system alert and vibration where supported.</p></div>
+<p class="sm" id="dayTimerNotice">The countdown renews automatically each local day. An in-app alert and vibration appear when the app is active; Android notifications are not enabled.</p></div>
 <div class="win"><h2>Calorie calculator</h2>
 <div class="btns" style="flex-wrap:wrap"><select id="ki" style="flex:1;min-width:140px"></select><input id="kg" type="number" min="1" placeholder="Grams" style="width:90px"><button id="kadd">Add</button></div>
 <div id="klist"></div>
@@ -510,24 +510,32 @@ boot();
 var tacc=0,tst=0,ti=null;function tnow(){return tacc+(ti?Date.now()-tst:0)}
 function tshow(){var s=Math.floor(tnow()/1000);document.getElementById("tm").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 
-/* Persistent 24-hour hunter countdown. Uses an absolute deadline so it continues while the app is backgrounded. */
+/* Daily Hunter countdown: starts at local midnight and renews each local day. */
 (function(){
 var panel=document.getElementById("dayTimerPanel");if(!panel)return;
 var display=document.getElementById("dayTimerDisplay"),status=document.getElementById("dayTimerStatus"),start=document.getElementById("dayTimerStart"),pause=document.getElementById("dayTimerPause"),reset=document.getElementById("dayTimerReset");
-var DAY=24*60*60*1000;
-if(!S.dayTimer||typeof S.dayTimer!=="object")S.dayTimer={remaining:DAY,end:0,running:false,alerted:false};
-var t=S.dayTimer,interval=null;
-function left(){return t.running?Math.max(0,t.end-Date.now()):Math.max(0,t.remaining)}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nextMidnight(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0,0).getTime()}
+function remainingToMidnight(){return Math.max(0,nextMidnight(new Date())-Date.now())}
 function fmt(ms){var sec=Math.ceil(ms/1000),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),z=sec%60;return [h,m,z].map(function(n){return String(n).padStart(2,"0")}).join(":")}
-function draw(){var ms=left();display.textContent=fmt(ms);pause.disabled=!t.running;start.disabled=t.running;start.textContent=t.alerted?"Restart 24h cycle":"Start 24h cycle";panel.classList.toggle("finished",t.alerted);if(t.alerted)status.textContent="CYCLE COMPLETE · HUNTER ALERT";else if(t.running)status.textContent="SYSTEM ACTIVE · COUNTDOWN RUNNING";else if(ms<DAY)status.textContent="SYSTEM PAUSED · "+fmt(ms)+" REMAINING";else status.textContent="SYSTEM READY · 24-HOUR CYCLE NOT STARTED"}
-function finish(){if(t.alerted)return;t.remaining=0;t.end=0;t.running=false;t.alerted=true;clearInterval(interval);interval=null;save();draw();toast("HUNTER SYSTEM: 24-hour cycle complete.");vib();}
-function tick(){if(t.running&&Date.now()>=t.end){finish();return}draw()}
-start.onclick=function(){if(t.alerted||t.remaining<=0){t.remaining=DAY;t.alerted=false}if(!t.remaining)t.remaining=DAY;t.end=Date.now()+t.remaining;t.running=true;save();draw();if(!interval)interval=setInterval(tick,1000)};
-pause.onclick=function(){if(!t.running)return;t.remaining=left();t.end=0;t.running=false;clearInterval(interval);interval=null;save();draw()};
-reset.onclick=function(){clearInterval(interval);interval=null;t.remaining=DAY;t.end=0;t.running=false;t.alerted=false;save();draw()};
-if(t.running){if(t.end<=Date.now())finish();else interval=setInterval(tick,1000)}draw();
+if(!S.dayTimer||typeof S.dayTimer!=="object")S.dayTimer={};
+var t=S.dayTimer,interval=null,today=dayKey(new Date());
+function beginNewDay(){today=dayKey(new Date());t.dayKey=today;t.remaining=remainingToMidnight();t.end=nextMidnight(new Date());t.running=true;t.alerted=false;t.autoStarted=true;save()}
+if(t.dayKey!==today||(!t.end&&!t.running&&!t.alerted&&!t.paused))beginNewDay();
+if(t.running&&(!t.end||t.end<=Date.now()))beginNewDay();
+function left(){return t.running?Math.max(0,t.end-Date.now()):Math.max(0,Number(t.remaining)||0)}
+function draw(){var ms=left();display.textContent=fmt(ms);pause.disabled=!t.running;start.disabled=t.running;start.textContent=t.running?"Running":"Resume today";panel.classList.toggle("finished",!!t.alerted);if(t.alerted)status.textContent="DAY COMPLETE · NEW CYCLE STARTS AT MIDNIGHT";else if(t.running)status.textContent="AUTO ACTIVE · RESETS AT LOCAL MIDNIGHT";else status.textContent="PAUSED · "+fmt(ms)+" REMAINING TODAY"}
+function finish(){if(t.alerted)return;t.remaining=0;t.end=0;t.running=false;t.alerted=true;t.paused=false;clearInterval(interval);interval=null;save();draw();toast("HUNTER SYSTEM: Daily countdown complete.");vib()}
+function rollover(){var key=dayKey(new Date());if(key!==t.dayKey){beginNewDay();draw();return true}return false}
+function tick(){if(rollover())return;if(t.running&&Date.now()>=t.end){finish();return}draw()}
+start.onclick=function(){rollover();if(t.alerted||left()<=0){draw();return}if(!t.running){t.end=Date.now()+left();t.running=true;t.paused=false;save();draw();if(!interval)interval=setInterval(tick,1000)}};
+pause.onclick=function(){if(!t.running)return;t.remaining=left();t.end=0;t.running=false;t.paused=true;clearInterval(interval);interval=null;save();draw()};
+reset.onclick=function(){rollover();t.remaining=remainingToMidnight();t.end=nextMidnight(new Date());t.running=true;t.alerted=false;t.paused=false;save();draw();if(!interval)interval=setInterval(tick,1000)};
+function resumeCheck(){rollover();tick();if(t.running&&!interval)interval=setInterval(tick,1000)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)resumeCheck()});
+window.addEventListener("focus",resumeCheck);
+if(t.running){interval=setInterval(tick,1000)}draw();
 })();
-
 document.getElementById("tgo").onclick=function(){if(ti){tacc=tnow();clearInterval(ti);ti=null;this.textContent="Start"}else{tst=Date.now();ti=setInterval(tshow,250);this.textContent="Pause"}tshow()};
 document.getElementById("trs").onclick=function(){tacc=0;tst=Date.now();tshow()};
 document.getElementById("rest").onclick=function(){if(!S.rest){S.pc=S.claimed;S.rest=true;S.claimed=true;S.hist[S.day]="rest"}else{S.rest=false;S.claimed=S.pc;if(S.pc)S.hist[S.day]="clear";else delete S.hist[S.day]}save();render()};
