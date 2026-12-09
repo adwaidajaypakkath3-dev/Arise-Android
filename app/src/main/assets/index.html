@@ -521,12 +521,13 @@ function fmt(ms){var sec=Math.ceil(ms/1000),h=Math.floor(sec/3600),m=Math.floor(
 if(!S.dayTimer||typeof S.dayTimer!=="object")S.dayTimer={};
 var t=S.dayTimer,interval=null,today=dayKey(new Date());
 function beginNewDay(){today=dayKey(new Date());t.dayKey=today;t.remaining=remainingToMidnight();t.end=nextMidnight(new Date());t.running=true;t.alerted=false;t.autoStarted=true;save()}
-if(t.dayKey!==today||(!t.end&&!t.running&&!t.alerted&&!t.paused))beginNewDay();
-if(t.running&&(!t.end||t.end<=Date.now()))beginNewDay();
+if(t.dayKey!==today){if(t.running&&t.end&&t.end<=Date.now()&&!t.alerted){toast("HUNTER SYSTEM: Daily countdown complete.");vib()}beginNewDay()}
+else if(!t.end&&!t.running&&!t.alerted&&!t.paused)beginNewDay();
+if(t.running&&(!t.end||t.end<=Date.now()))finish();
 function left(){return t.running?Math.max(0,t.end-Date.now()):Math.max(0,Number(t.remaining)||0)}
 function draw(){var ms=left();display.textContent=fmt(ms);pause.disabled=!t.running;start.disabled=t.running;start.textContent=t.running?"Running":"Resume today";panel.classList.toggle("finished",!!t.alerted);if(t.alerted)status.textContent="DAY COMPLETE · NEW CYCLE STARTS AT MIDNIGHT";else if(t.running)status.textContent="AUTO ACTIVE · RESETS AT LOCAL MIDNIGHT";else status.textContent="PAUSED · "+fmt(ms)+" REMAINING TODAY"}
 function finish(){if(t.alerted)return;t.remaining=0;t.end=0;t.running=false;t.alerted=true;t.paused=false;clearInterval(interval);interval=null;save();draw();toast("HUNTER SYSTEM: Daily countdown complete.");vib()}
-function rollover(){var key=dayKey(new Date());if(key!==t.dayKey){beginNewDay();draw();return true}return false}
+function rollover(){var key=dayKey(new Date());if(key!==t.dayKey){if(t.running&&t.end&&t.end<=Date.now()&&!t.alerted){toast("HUNTER SYSTEM: Daily countdown complete.");vib()}beginNewDay();draw();return true}return false}
 function tick(){if(rollover())return;if(t.running&&Date.now()>=t.end){finish();return}draw()}
 start.onclick=function(){rollover();if(t.alerted||left()<=0){draw();return}if(!t.running){t.end=Date.now()+left();t.running=true;t.paused=false;save();draw();if(!interval)interval=setInterval(tick,1000)}};
 pause.onclick=function(){if(!t.running)return;t.remaining=left();t.end=0;t.running=false;t.paused=true;clearInterval(interval);interval=null;save();draw()};
@@ -625,7 +626,7 @@ var NK="arise-admin";
 function AN(){try{return localStorage.getItem(NK)||""}catch(e){return ""}}
 function $(i){return document.getElementById(i)}
 NEEDSETUP=!LOCKED&&!AN();
-var TM=["home","home","home","home","home","train","fuel","fuel","prog","train","me","prog","journal"];
+var TM=["home","home","home","home","home","home","train","train","fuel","fuel","prog","train","me","prog","journal"];
 function showTab(t){document.querySelectorAll("main .win").forEach(function(w,i){w.style.display=TM[i]===t?"":"none"});document.querySelectorAll("#nav button").forEach(function(b){b.className=b.dataset.tab===t?"on":""});window.scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
 function showAuth(){var st=NEEDSETUP;$("lock").className="on";$("ah").textContent=st?"Create your account":"Welcome back";$("asub").textContent=st?"Choose an admin name and a password. Your data is encrypted with it on this device.":"Sign in to continue your training.";$("upw2").style.display=st?"":"none";$("unl").textContent=st?"Create account":"Sign in";$("rst").style.display=st?"none":"";$("an").value=st?"":AN();$("upw").value="";$("upw2").value="";$("lmsg").textContent="";(st?$("an"):$("upw")).focus()}
