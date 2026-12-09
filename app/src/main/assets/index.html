@@ -71,6 +71,10 @@ input,select{border-radius:12px;background:#0b0e1a;border:1px solid var(--line);
 #lock{background:radial-gradient(700px 420px at 90% -5%,#2a1f6b99,transparent),var(--bg)}
 .auth{padding:26px}.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;font:700 18px 'Sora',sans-serif}.logo{width:36px;height:36px;border-radius:11px;background:var(--acc);display:grid;place-items:center;color:#fff}
 .auth input{width:100%;margin-top:10px}.auth .big{width:100%;margin-top:16px}.ghost{background:none;border:0;color:var(--mute);width:100%;margin-top:6px}
+
+/* Trading journal */
+.jgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.jfield{display:flex;flex-direction:column;gap:5px;min-width:0}.jfield.full{grid-column:1/-1}.jfield label{font-size:12px;color:var(--mute)}.jfield input,.jfield select,.jfield textarea{width:100%;min-width:0}.jfield textarea{font:inherit;background:#0b0e1a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:76px}.jstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jstat{padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff06}.jstat span{display:block;font-size:11px;color:var(--mute)}.jstat b{display:block;font:700 21px 'Sora',sans-serif;margin-top:4px;overflow-wrap:anywhere}.jmuted{font-size:12px;color:var(--mute)}.jtrade{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:9px;background:#ffffff05}.jshots{display:flex;gap:7px;overflow-x:auto;margin-top:8px}.jshots img{width:90px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.jpos{color:var(--ok)}.jneg{color:var(--warn)}.jsection{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.jinline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jinline>*{flex:1;min-width:90px}.jtag{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--mute)}#journal button{font-size:13px}#journal .big{width:100%}@media(min-width:420px){.jstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -115,8 +119,86 @@ input,select{border-radius:12px;background:#0b0e1a;border:1px solid var(--line);
 <div class="win"><h2>Account</h2><p class="sm" id="encst"></p><div class="btns" style="flex-wrap:wrap"><input id="pw" type="password" placeholder="New password (6+ characters)" style="flex:1;min-width:150px" autocomplete="new-password"><button id="pwset">Change password</button></div><div class="btns"><button id="lout">Sign out</button><button id="pwx">Erase all data</button></div></div>
 <div class="win"><h2>Shadow army</h2><div id="army" class="sm"></div></div>
 <p class="sm" style="text-align:center">Do the real reps, then log them. Progress saves on this device.</p>
+
+<div class="win" id="journal" style="display:none">
+<h2>Trading Journal</h2>
+<p class="sm">Document the setup, capture screenshots, then review the decisions. Records and screenshots stay in this app on this device.</p>
+<div class="jsection">
+<h2>Account & risk settings</h2>
+<div class="jgrid">
+<div class="jfield"><label for="jaBalance">Account balance</label><input id="jaBalance" type="number" min="0" step="0.01" value="5000"></div>
+<div class="jfield"><label for="jaEquity">Current equity</label><input id="jaEquity" type="number" min="0" step="0.01" value="5000"></div>
+<div class="jfield"><label for="jaCurrency">Account currency</label><input id="jaCurrency" maxlength="8" value="USD"></div>
+<div class="jfield"><label for="jaBasis">Risk calculated from</label><select id="jaBasis"><option value="equity">Equity</option><option value="balance">Balance</option></select></div>
+<div class="jfield"><label for="jaRisk">Default risk (%)</label><input id="jaRisk" type="number" min="0.01" max="100" step="0.01" value="0.5"></div>
+<div class="jfield"><label>Calculated risk amount</label><input id="jaRiskAmt" readonly value="25.00"></div>
+</div>
+<p class="jmuted" id="jaRiskNote">0.5% of $5,000 = $25. Change balance, equity or risk percentage whenever needed.</p>
+<button id="jaSaveSettings">Save account settings</button>
+</div>
+<div class="jsection">
+<h2>Record a trade</h2>
+<div class="jgrid">
+<div class="jfield"><label for="jtDate">Trade date & time</label><input id="jtDate" type="datetime-local"></div>
+<div class="jfield"><label for="jtPair">Instrument / pair</label><input id="jtPair" placeholder="EURUSD"></div>
+<div class="jfield"><label for="jtSide">Direction</label><select id="jtSide"><option>Buy</option><option>Sell</option></select></div>
+<div class="jfield"><label for="jtTimeframe">Timeframe</label><select id="jtTimeframe"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>Daily</option><option>Weekly</option><option>Other</option></select></div>
+<div class="jfield"><label for="jtEntry">Entry price</label><input id="jtEntry" type="number" step="any" placeholder="Entry"></div>
+<div class="jfield"><label for="jtExit">Exit price</label><input id="jtExit" type="number" step="any" placeholder="Exit"></div>
+<div class="jfield"><label for="jtSL">Stop loss</label><input id="jtSL" type="number" step="any" placeholder="Stop loss"></div>
+<div class="jfield"><label for="jtTP">Take profit</label><input id="jtTP" type="number" step="any" placeholder="Take profit"></div>
+<div class="jfield"><label for="jtRisk">Risk (%) for this trade</label><input id="jtRisk" type="number" min="0.01" max="100" step="0.01" value="0.5"></div>
+<div class="jfield"><label for="jtRiskAmt">Risk amount (auto)</label><input id="jtRiskAmt" readonly></div>
+<div class="jfield"><label for="jtPL">Net P/L in account currency</label><input id="jtPL" type="number" step="any" placeholder="Enter realized profit or loss"></div>
+<div class="jfield"><label for="jtOutcome">Outcome</label><select id="jtOutcome"><option value="auto">Auto from P/L</option><option value="win">Win</option><option value="loss">Loss</option><option value="breakeven">Breakeven</option></select></div>
+<div class="jfield"><label for="jtSession">Trading session</label><select id="jtSession"><option>Asian</option><option>London</option><option>New York</option><option>Overlap</option><option>Other</option></select></div>
+<div class="jfield"><label for="jtSetup">Strategy / setup</label><input id="jtSetup" placeholder="e.g. Breakout retest"></div>
+<div class="jfield"><label for="jtConfidence">Confidence (1-10)</label><input id="jtConfidence" type="number" min="1" max="10" value="5"></div>
+<div class="jfield"><label for="jtPlan">Followed trading plan?</label><select id="jtPlan"><option value="yes">Yes</option><option value="no">No</option><option value="partial">Partially</option></select></div>
+<div class="jfield"><label for="jtEmotion">Emotion before trade</label><select id="jtEmotion"><option>Calm</option><option>Confident</option><option>Fear</option><option>Greed</option><option>FOMO</option><option>Revenge</option><option>Overconfident</option><option>Frustrated</option></select></div>
+<div class="jfield"><label for="jtDuring">Emotion during trade</label><select id="jtDuring"><option>Calm</option><option>Fear</option><option>Greed</option><option>Impatient</option><option>FOMO</option><option>Revenge</option><option>Overconfident</option><option>Other</option></select></div>
+<div class="jfield full"><label for="jtReason">Trade thesis and entry reasoning</label><textarea id="jtReason" placeholder="Market structure, confirmation, invalidation, confluence..."></textarea></div>
+<div class="jfield full"><label for="jtMistake">Mistakes, management decisions and lesson</label><textarea id="jtMistake" placeholder="What did you do well? What broke the rules? What will change next time?"></textarea></div>
+</div>
+<div class="jsection">
+<h2>Screenshot documentation</h2>
+<p class="jmuted">Attach one or more chart screenshots. Choose the stage and add a caption. Screenshots are stored locally in IndexedDB, not in localStorage.</p>
+<div class="jgrid">
+<div class="jfield"><label for="jtShotStage">Screenshot stage</label><select id="jtShotStage"><option>Before entry</option><option>During trade</option><option>After exit</option></select></div>
+<div class="jfield"><label for="jtShotCaption">Screenshot caption</label><input id="jtShotCaption" placeholder="What does this chart show?"></div>
+<div class="jfield full"><label for="jtShots">Choose chart screenshots</label><input id="jtShots" type="file" accept="image/*" multiple></div>
+</div>
+<p class="jmuted" id="jtShotInfo">No screenshots selected.</p>
+</div>
+<button class="big" id="jtSave">Save trade and screenshots</button>
+<p class="jmuted" id="jtFormMsg"></p>
+</div>
+<div class="jsection">
+<h2>Performance analytics</h2>
+<div class="jstats">
+<div class="jstat"><span>Total trades</span><b id="jmTrades">0</b></div>
+<div class="jstat"><span>Win rate</span><b id="jmWin">0%</b></div>
+<div class="jstat"><span>Net P/L</span><b id="jmPL">0</b></div>
+<div class="jstat"><span>Profit factor</span><b id="jmPF">-</b></div>
+<div class="jstat"><span>Average R</span><b id="jmR">0R</b></div>
+<div class="jstat"><span>Expectancy</span><b id="jmExp">0</b></div>
+<div class="jstat"><span>Max drawdown</span><b id="jmDD">0</b></div>
+<div class="jstat"><span>Plan followed</span><b id="jmDiscipline">0%</b></div>
+<div class="jstat"><span>Average win / loss</span><b id="jmAvg">-</b></div>
+</div>
+<div class="jsection"><h2>Performance by session / setup</h2><div id="jmBreakdown" class="jmuted">No trades recorded yet.</div></div>
+<div class="jsection jinline"><button id="jtExport">Export journal backup</button><button id="jtImportBtn">Import backup</button><input id="jtImport" type="file" accept="application/json" style="display:none"></div>
+<p class="jmuted">Export includes trade records and screenshot files. Keep a backup before clearing app data or moving to another phone.</p>
+</div>
+<div class="jsection">
+<h2>Trade history</h2>
+<div class="jinline"><input id="jtFilter" placeholder="Filter pair or setup"><select id="jtResultFilter"><option value="all">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="breakeven">Breakeven</option></select></div>
+<div id="jtHistory"></div>
+</div>
+</div>
+
 </main>
-<nav id="nav" aria-label="Sections"><button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button><button data-tab="fuel"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>Fuel</button><button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button><button data-tab="me"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
+<nav id="nav" aria-label="Sections"><button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button><button data-tab="fuel"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>Fuel</button><button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button><button data-tab="me"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button><button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5M8 17h3"/></svg>Journal</button></nav>
 <div id="lock"><div class="win auth"><div class="brand"><div class="logo">A</div>Arise</div><h1 id="ah">Welcome back</h1><p class="sm" id="asub"></p><input id="an" placeholder="Admin name" autocomplete="username"><input id="upw" type="password" placeholder="Password" autocomplete="current-password"><input id="upw2" type="password" placeholder="Confirm password" autocomplete="new-password"><button class="big" id="unl">Sign in</button><button class="ghost" id="rst">Forgot password</button><p class="sm warn" id="lmsg"></p></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -304,7 +386,7 @@ var NK="arise-admin";
 function AN(){try{return localStorage.getItem(NK)||""}catch(e){return ""}}
 function $(i){return document.getElementById(i)}
 NEEDSETUP=!LOCKED&&!AN();
-var TM=["home","home","home","home","home","train","fuel","fuel","prog","train","me","prog"];
+var TM=["home","home","home","home","home","train","fuel","fuel","prog","train","me","prog","journal"];
 function showTab(t){document.querySelectorAll("main .win").forEach(function(w,i){w.style.display=TM[i]===t?"":"none"});document.querySelectorAll("#nav button").forEach(function(b){b.className=b.dataset.tab===t?"on":""});window.scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
 function showAuth(){var st=NEEDSETUP;$("lock").className="on";$("ah").textContent=st?"Create your account":"Welcome back";$("asub").textContent=st?"Choose an admin name and a password. Your data is encrypted with it on this device.":"Sign in to continue your training.";$("upw2").style.display=st?"":"none";$("unl").textContent=st?"Create account":"Sign in";$("rst").style.display=st?"none":"";$("an").value=st?"":AN();$("upw").value="";$("upw2").value="";$("lmsg").textContent="";(st?$("an"):$("upw")).focus()}
@@ -328,6 +410,50 @@ var xc2=0;$("pwx").onclick=function(){var b=this;if(!xc2){xc2=1;b.textContent="T
 [["an","unl"],["upw2","unl"]].forEach(function(p){$(p[0]).addEventListener("keydown",function(e){if(e.key==="Enter")$(p[1]).click()})});
 applyUser();showTab("home");if(LOCKED||NEEDSETUP)showAuth();
 render();
+
+/* Arise Trading Journal: independent IndexedDB storage for trades and chart images. */
+(function(){
+"use strict";
+var DB="arise-trading-journal",VER=1,db=null,tradeCache=[],shotUrls=[];
+function el(id){return document.getElementById(id)}
+function money(n){var c=(el("jaCurrency").value||"USD").trim().toUpperCase();return c+" "+Number(n||0).toFixed(2)}
+function openDB(){return new Promise(function(resolve,reject){var req=indexedDB.open(DB,VER);req.onupgradeneeded=function(){var d=req.result;if(!d.objectStoreNames.contains("trades"))d.createObjectStore("trades",{keyPath:"id"});if(!d.objectStoreNames.contains("shots"))d.createObjectStore("shots",{keyPath:"id"});if(!d.objectStoreNames.contains("settings"))d.createObjectStore("settings",{keyPath:"id"})};req.onsuccess=function(){db=req.result;resolve(db)};req.onerror=function(){reject(req.error)}})}
+function reqPromise(req){return new Promise(function(resolve,reject){req.onsuccess=function(){resolve(req.result)};req.onerror=function(){reject(req.error)}})}
+function store(name,mode){return db.transaction(name,mode).objectStore(name)}
+async function getAll(name){return reqPromise(store(name,"readonly").getAll())}
+async function getOne(name,key){return reqPromise(store(name,"readonly").get(key))}
+async function put(name,value){return reqPromise(store(name,"readwrite").put(value))}
+async function del(name,key){return reqPromise(store(name,"readwrite").delete(key))}
+function selectedBase(){return Math.max(0,Number(el("jaBasis").value==="balance"?el("jaBalance").value:el("jaEquity").value)||0)}
+function updateRisk(){var pct=Math.max(0,Number(el("jaRisk").value)||0),amt=selectedBase()*pct/100;el("jaRiskAmt").value=amt.toFixed(2);el("jaRiskNote").textContent=pct+"% of "+money(selectedBase())+" = "+money(amt)+". The amount changes with the selected balance/equity.";el("jtRiskAmt").value=(selectedBase()*(Number(el("jtRisk").value)||pct)/100).toFixed(2)}
+["jaBalance","jaEquity","jaBasis","jaRisk","jtRisk"].forEach(function(id){el(id).addEventListener("input",updateRisk);el(id).addEventListener("change",updateRisk)});
+async function loadSettings(){var s=await getOne("settings","account");if(s){el("jaBalance").value=s.balance;el("jaEquity").value=s.equity;el("jaCurrency").value=s.currency||"USD";el("jaBasis").value=s.basis||"equity";el("jaRisk").value=s.riskPct||0.5}el("jtRisk").value=el("jaRisk").value;updateRisk()}
+el("jaSaveSettings").onclick=async function(){try{await put("settings",{id:"account",balance:Number(el("jaBalance").value)||0,equity:Number(el("jaEquity").value)||0,currency:(el("jaCurrency").value||"USD").trim().toUpperCase(),basis:el("jaBasis").value,riskPct:Number(el("jaRisk").value)||0.5});updateRisk();toast("Trading account settings saved")}catch(e){toast("Could not save account settings")}};
+el("jtDate").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+el("jtShots").addEventListener("change",function(){var n=this.files?this.files.length:0;el("jtShotInfo").textContent=n?n+" screenshot(s) selected.":"No screenshots selected."});
+function getOutcome(v,choice){if(choice!=="auto")return choice;return v>0?"win":v<0?"loss":"breakeven"}
+function validTrade(){var pair=el("jtPair").value.trim(),risk=Number(el("jtRisk").value),pl=Number(el("jtPL").value);if(!pair){el("jtFormMsg").textContent="Enter an instrument or currency pair.";return false}if(!(risk>0&&risk<=100)){el("jtFormMsg").textContent="Risk percentage must be above 0 and no more than 100.";return false}if(el("jtPL").value.trim()===""){el("jtFormMsg").textContent="Enter realized net P/L, including zero for breakeven.";return false}if(!Number.isFinite(pl)){el("jtFormMsg").textContent="Check the realized P/L value.";return false}return true}
+el("jtSave").onclick=async function(){if(!validTrade())return;var b=this;b.disabled=true;try{var riskPct=Number(el("jtRisk").value),base=selectedBase(),riskAmount=base*riskPct/100,pl=Number(el("jtPL").value),outcome=getOutcome(pl,el("jtOutcome").value),id="t"+Date.now()+"-"+Math.random().toString(36).slice(2,7),files=Array.from(el("jtShots").files||[]),trade={id:id,date:el("jtDate").value||new Date().toISOString(),pair:el("jtPair").value.trim().toUpperCase(),side:el("jtSide").value,timeframe:el("jtTimeframe").value,entry:numOrNull("jtEntry"),exit:numOrNull("jtExit"),sl:numOrNull("jtSL"),tp:numOrNull("jtTP"),riskPct:riskPct,riskAmount:riskAmount,accountBase:base,basis:el("jaBasis").value,currency:(el("jaCurrency").value||"USD").trim().toUpperCase(),pl:pl,outcome:outcome,rMultiple:riskAmount>0?pl/riskAmount:null,session:el("jtSession").value,setup:el("jtSetup").value.trim()||"Unspecified",confidence:Number(el("jtConfidence").value)||5,plan:el("jtPlan").value,emotion:el("jtEmotion").value,during:el("jtDuring").value,reason:el("jtReason").value.trim(),mistake:el("jtMistake").value.trim(),shotCount:files.length};
+await put("trades",trade);for(var i=0;i<files.length;i++){var file=files[i];if(!file.type.startsWith("image/"))continue;if(file.size>12*1024*1024)throw new Error("Each screenshot must be 12 MB or smaller.");await put("shots",{id:id+"-s"+i,tradeId:id,stage:el("jtShotStage").value,caption:el("jtShotCaption").value.trim(),name:file.name,type:file.type,createdAt:new Date().toISOString(),blob:file})}
+el("jtPL").value="";el("jtPair").value="";el("jtEntry").value="";el("jtExit").value="";el("jtSL").value="";el("jtTP").value="";el("jtSetup").value="";el("jtReason").value="";el("jtMistake").value="";el("jtShots").value="";el("jtShotInfo").textContent="No screenshots selected.";el("jtFormMsg").textContent="Trade saved. Risk was calculated from the selected account balance/equity at the time of the trade.";await refresh();toast("Trade saved to your journal")}catch(e){el("jtFormMsg").textContent=e.message||"Could not save trade. Check device storage.";toast("Journal save failed")}finally{b.disabled=false}};
+function numOrNull(id){var v=el(id).value;return v===""?null:Number(v)}
+function pct(n,d){return d?((n/d)*100).toFixed(1)+"%":"0%"}
+async function refresh(){tradeCache=(await getAll("trades")).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});await renderAnalytics();await renderHistory()}
+async function renderAnalytics(){var a=tradeCache,w=a.filter(function(t){return t.outcome==="win"}),l=a.filter(function(t){return t.outcome==="loss"}),wins=w.reduce(function(s,t){return s+t.pl},0),lossAbs=Math.abs(l.reduce(function(s,t){return s+t.pl},0)),net=a.reduce(function(s,t){return s+t.pl},0),rs=a.filter(function(t){return Number.isFinite(t.rMultiple)}),avgR=rs.length?rs.reduce(function(s,t){return s+t.rMultiple},0)/rs.length:0,avgWin=w.length?wins/w.length:0,avgLoss=l.length?lossAbs/l.length:0,follow=a.filter(function(t){return t.plan==="yes"}).length;
+el("jmTrades").textContent=a.length;el("jmWin").textContent=pct(w.length,a.length);el("jmPL").textContent=money(net);el("jmPL").className=net>=0?"jpos":"jneg";el("jmPF").textContent=lossAbs? (wins/lossAbs).toFixed(2):wins>0?"∞":"-";el("jmR").textContent=avgR.toFixed(2)+"R";el("jmExp").textContent=money(a.length?net/a.length:0);el("jmDiscipline").textContent=pct(follow,a.length);el("jmAvg").textContent=money(avgWin)+" / "+money(avgLoss);
+var sorted=a.slice().sort(function(x,y){return String(x.date).localeCompare(String(y.date))}),eq=0,peak=0,maxDD=0;sorted.forEach(function(t){eq+=t.pl;peak=Math.max(peak,eq);maxDD=Math.max(maxDD,peak-eq)});el("jmDD").textContent=money(maxDD);
+var groups={};a.forEach(function(t){[["Session",t.session],["Setup",t.setup]].forEach(function(p){var k=p[0]+": "+(p[1]||"Other");if(!groups[k])groups[k]={n:0,w:0,pl:0};groups[k].n++;if(t.outcome==="win")groups[k].w++;groups[k].pl+=t.pl})});var keys=Object.keys(groups).sort();el("jmBreakdown").innerHTML=keys.length?keys.map(function(k){var g=groups[k];return '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+' <span class="jmuted">('+g.n+' trades, '+pct(g.w,g.n)+' wins)</span></span><b class="'+(g.pl>=0?"jpos":"jneg")+'">'+money(g.pl)+'</b></div>'}).join(""):"No trades recorded yet."}
+async function renderHistory(){shotUrls.forEach(function(u){URL.revokeObjectURL(u)});shotUrls=[];var q=(el("jtFilter").value||"").toLowerCase(),f=el("jtResultFilter").value,arr=tradeCache.filter(function(t){return (f==="all"||t.outcome===f)&&((t.pair+" "+t.setup).toLowerCase().includes(q))});if(!arr.length){el("jtHistory").innerHTML='<p class="jmuted">No matching trades yet. Your future screenshots and decisions will appear here.</p>';return}var html="";for(var i=0;i<arr.length;i++){var t=arr[i],shots=await reqPromise(store("shots","readonly").index?Promise.resolve({result:[]}).then(function(){return store("shots","readonly").getAll()}):store("shots","readonly").getAll());shots=shots.filter(function(s){return s.tradeId===t.id});html+='<div class="jtrade"><div class="row"><b>'+esc(t.pair)+' · '+esc(t.side)+'</b><span class="jtag">'+esc(t.outcome.toUpperCase())+'</span></div><div class="jmuted">'+esc(String(t.date).replace("T"," "))+' · '+esc(t.timeframe)+' · '+esc(t.session)+' · '+esc(t.setup)+'</div><div class="row" style="margin-top:7px"><span>Risk '+Number(t.riskPct).toFixed(2)+'% ('+esc(t.currency)+' '+Number(t.riskAmount).toFixed(2)+')</span><b class="'+(t.pl>=0?"jpos":"jneg")+'">'+esc(t.currency)+' '+Number(t.pl).toFixed(2)+'</b></div><div class="jmuted">R multiple: '+(t.rMultiple===null?"-":Number(t.rMultiple).toFixed(2)+"R")+' · Plan: '+esc(t.plan)+' · Emotion: '+esc(t.emotion)+'</div>'+(t.reason?'<p class="jmuted">'+esc(t.reason)+'</p>':"")+(t.mistake?'<p class="jmuted"><b>Review:</b> '+esc(t.mistake)+'</p>':"")+'<div class="jshots">'+shots.map(function(s){var u=URL.createObjectURL(s.blob);shotUrls.push(u);return '<div><img src="'+u+'" alt="Trade screenshot"><div class="jmuted">'+esc(s.stage)+(s.caption?" · "+esc(s.caption):"")+'</div></div>'}).join("")+'</div><div class="jinline" style="margin-top:8px"><span class="jmuted">'+shots.length+' screenshot(s)</span><button data-jdelete="'+t.id+'">Delete trade</button></div></div>'}el("jtHistory").innerHTML=html}
+["jtFilter","jtResultFilter"].forEach(function(id){el(id).addEventListener("input",renderHistory);el(id).addEventListener("change",renderHistory)});
+el("jtHistory").addEventListener("click",async function(e){var b=e.target.closest("[data-jdelete]");if(!b)return;if(!confirm("Delete this trade and its screenshots?"))return;var id=b.dataset.jdelete;try{await del("trades",id);var all=await getAll("shots");for(var i=0;i<all.length;i++)if(all[i].tradeId===id)await del("shots",all[i].id);await refresh();toast("Trade deleted")}catch(e){toast("Could not delete trade")}});
+function blobData(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(blob)})}
+el("jtExport").onclick=async function(){try{var shots=await getAll("shots"),out=[];for(var i=0;i<shots.length;i++){out.push({id:shots[i].id,tradeId:shots[i].tradeId,stage:shots[i].stage,caption:shots[i].caption,name:shots[i].name,type:shots[i].type,createdAt:shots[i].createdAt,data:await blobData(shots[i].blob)})}var payload={format:"arise-trading-journal",version:1,exportedAt:new Date().toISOString(),trades:tradeCache,shots:out,settings:await getOne("settings","account")},blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="arise-trading-journal-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(url)},1500);toast("Journal backup exported")}catch(e){toast("Export failed. Check available storage.")}};
+el("jtImportBtn").onclick=function(){el("jtImport").click()};
+el("jtImport").onchange=async function(){var file=this.files&&this.files[0];if(!file)return;try{var data=JSON.parse(await file.text());if(data.format!=="arise-trading-journal"||!Array.isArray(data.trades)||!Array.isArray(data.shots))throw new Error("This is not an Arise journal backup.");if(!confirm("Import "+data.trades.length+" trades and "+data.shots.length+" screenshots? Existing records with the same IDs will be replaced."))return;for(var i=0;i<data.trades.length;i++)await put("trades",data.trades[i]);for(var j=0;j<data.shots.length;j++){var s=data.shots[j],blob=await (await fetch(s.data)).blob();await put("shots",{id:s.id,tradeId:s.tradeId,stage:s.stage,caption:s.caption,name:s.name,type:s.type,createdAt:s.createdAt,blob:blob})}if(data.settings)await put("settings",data.settings);await loadSettings();await refresh();toast("Journal backup imported")}catch(e){toast(e.message||"Import failed")}finally{this.value=""}};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+openDB().then(async function(){await loadSettings();await refresh()}).catch(function(e){el("jtFormMsg").textContent="Trading Journal storage is unavailable in this browser: "+(e.message||"IndexedDB error")});
+})();
+
 </script>
 </body>
 </html>
