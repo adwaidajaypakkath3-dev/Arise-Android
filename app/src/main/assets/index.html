@@ -63,8 +63,9 @@ button:active{transform:scale(.96)}button:hover,button:focus-visible{background:
 input,select{border-radius:12px;background:#0b0e1a;border:1px solid var(--line);color:var(--text);padding:10px 12px;min-height:44px}input:focus,select:focus{outline:2px solid #8b7bff88;border-color:#8b7bff}
 #hist>div>div{border-radius:8px}
 #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px));border-radius:14px;background:#161a2bf2;border:1px solid var(--line);box-shadow:0 12px 30px #000a;z-index:8}
-#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));display:flex;padding:8px;border-radius:24px;background:#0f1220e6;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 18px 40px #000a;z-index:5}
-#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font-size:11px;padding:6px 2px;min-height:50px;border-radius:16px}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 12px));display:flex;gap:2px;padding:5px;border-radius:24px;background:#0f1220e6;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 18px 40px #000a;z-index:5;overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font-size:10px;white-space:nowrap;padding:6px 0;min-height:50px;border-radius:16px}
 #nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav button.on{color:#fff;background:#7c5cff33}
 #lock{background:radial-gradient(700px 420px at 90% -5%,#2a1f6b99,transparent),var(--bg)}
 .auth{padding:26px}.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;font:700 18px system-ui,-apple-system,"Segoe UI",sans-serif}.logo{width:36px;height:36px;border-radius:11px;background:var(--acc);display:grid;place-items:center;color:#fff}
@@ -158,7 +159,7 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <body>
 <main>
 <div class="app-brand" aria-label="ARISE ONE performance system"><div class="app-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 25 15.8 5 27 25h-5.2l-6-11.4L9.9 25H5Z" fill="#17131b"/><path d="M11.2 21.2h9.6" stroke="#f6e5bd" stroke-width="2.2" stroke-linecap="round"/><path d="M16 17.5v6" stroke="#f6e5bd" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="app-brand-name">ARISE ONE</div><div class="app-brand-tag">HUNTER SYSTEM · TRAIN · TRADE · EVOLVE</div></div></div>
-<div class="win">
+<div class="win" data-panel="home">
 <h1 id="hname">Hunter</h1>
 <div class="top">
 <div class="rank"><svg class="ring" viewBox="0 0 100 100"><defs><linearGradient id="rgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#3fa7ff"/></linearGradient></defs><circle class="rt" cx="50" cy="50" r="44"/><circle id="rg" class="rp" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 100"/></svg><span id="rank">E</span></div>
@@ -175,12 +176,12 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
   </div>
 </div>
 </div>
-<div class="win"><h2>Stats</h2>
+<div class="win" data-panel="home"><h2>Stats</h2>
 <div class="stats">
 <div>Strength <b id="str">10</b></div><div>Agility <b id="agi">10</b></div>
 <div>Vitality <b id="vit">10</b></div><div>Stamina <b id="sta">10</b></div>
 </div></div>
-<div class="win" id="transform100"><div class="row" style="justify-content:space-between;align-items:center"><h2>100-Day Body Transformation</h2><span class="jtag">HUNTER PROGRAM</span></div>
+<div class="win" id="transform100" data-panel="home"><div class="row" style="justify-content:space-between;align-items:center"><h2>100-Day Body Transformation</h2><span class="jtag">HUNTER PROGRAM</span></div>
 <p class="sm">A progressive plan for beginners through advanced trainees. Three strength days, one conditioning day and recovery built into each week. No gym required for the base plan.</p>
 <div class="jgrid"><div class="jfield"><label for="t100Level">Starting level</label><select id="t100Level"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div><div class="jfield"><label>Program length</label><input value="100 days" readonly></div></div>
 <div class="bar"><i id="t100Bar" style="width:0%"></i></div><div class="row sm"><span id="t100Progress">Not started</span><b id="t100Phase">FOUNDATION</b></div>
@@ -190,41 +191,41 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <div class="btns"><button class="big" id="t100Start">Start 100-day program</button><button id="t100Complete" disabled>Complete today's quest</button></div>
 <p class="sm" id="t100Status">Missed days do not erase progress. Resume with the current day's session. Rest and recovery are part of the plan.</p>
 </div>
-<div class="win"><h2>Daily quest: Get stronger</h2>
+<div class="win" data-panel="home"><h2>Daily quest: Get stronger</h2>
 <div id="quests"></div>
 <button class="big" id="claim" disabled>Claim clear bonus (+50 XP)</button>
 <p class="sm warn" id="penalty"></p>
 </div>
-<div class="win"><h2>Last 7 days</h2><div id="hist" class="row" style="gap:6px"></div><p class="sm" style="margin:8px 0 0">Green: cleared. Blue: rest. Red: missed. Best streak: <b id="best">0 days</b></p></div>
-<div class="win"><h2>Weekly boss: Iron Golem</h2><div class="bar"><i id="bossbar"></i></div><div class="sm"><span id="boss">0</span> / 1000 reps this week · defeat it for +200 XP</div></div>
-<div class="win"><h2>Training tools</h2>
+<div class="win" data-panel="home"><h2>Last 7 days</h2><div id="hist" class="row" style="gap:6px"></div><p class="sm" style="margin:8px 0 0">Green: cleared. Blue: rest. Red: missed. Best streak: <b id="best">0 days</b></p></div>
+<div class="win" data-panel="home"><h2>Weekly boss: Iron Golem</h2><div class="bar"><i id="bossbar"></i></div><div class="sm"><span id="boss">0</span> / 1000 reps this week · defeat it for +200 XP</div></div>
+<div class="win" data-panel="train"><h2>Training tools</h2>
 <div class="row"><span class="name" id="tm">00:00</span><span class="btns" style="margin:0"><button id="tgo">Start</button><button id="trs">Reset</button></span></div>
 <div class="btns"><button id="rest">Rest day: off</button></div>
 <div class="btns" style="flex-wrap:wrap"><input id="cn" placeholder="Custom quest name" style="flex:1;min-width:130px"><input id="cg" type="number" min="1" placeholder="Goal" style="width:80px"><select id="cs"><option value="str">Strength</option><option value="agi">Agility</option><option value="vit">Vitality</option><option value="sta">Stamina</option></select><button id="ca">Add quest</button></div></div>
-<div class="win" id="dayTimerPanel"><h2>Daily Hunter Countdown</h2>
+<div class="win" id="dayTimerPanel" data-panel="train"><h2>Daily Hunter Countdown</h2>
 <p class="sm">Automatically starts at your local midnight and counts down to the next midnight. A fresh cycle begins every day.</p>
 <div class="daytimer-display" id="dayTimerDisplay" role="timer" aria-live="off">24:00:00</div>
 <div class="daytimer-status sm" id="dayTimerStatus">AUTO-STARTS AT LOCAL MIDNIGHT</div>
 <div class="btns"><button class="big" id="dayTimerStart">Start 24h cycle</button><button id="dayTimerPause" disabled>Pause</button><button id="dayTimerReset">Reset</button></div>
 <p class="sm" id="dayTimerNotice">The countdown renews automatically each local day. An in-app alert and vibration appear when the app is active; Android notifications are not enabled.</p></div>
-<div class="win"><h2>Calorie calculator</h2>
+<div class="win" data-panel="fuel"><h2>Calorie calculator</h2>
 <div class="btns" style="flex-wrap:wrap"><select id="ki" style="flex:1;min-width:140px"></select><input id="kg" type="number" min="1" placeholder="Grams" style="width:90px"><button id="kadd">Add</button></div>
 <div id="klist"></div>
 <div class="row" style="margin-top:8px"><b id="ktot">Total: 0 kcal</b><button id="kclr">Clear</button></div>
 <div class="btns"><button id="klog">Add to today</button><input id="kgoal" type="number" min="0" placeholder="Daily goal (kcal)" style="flex:1;min-width:0"></div><p class="sm" id="kmac"></p><p class="sm" id="ktoday"></p></div>
-<div class="win"><h2>Recipes</h2><div class="btns" style="margin:0 0 6px"><button id="rw">Western</button><button id="ri">Indian</button></div><div id="rec"></div></div>
-<div class="win"><h2>Progress</h2>
+<div class="win" data-panel="fuel"><h2>Recipes</h2><div class="btns" style="margin:0 0 6px"><button id="rw">Western</button><button id="ri">Indian</button></div><div id="rec"></div></div>
+<div class="win" data-panel="prog"><h2>Progress</h2>
 <div class="btns" style="margin:0 0 8px"><button id="cx1">XP</button><button id="cx2">Calories</button><button id="cx3">Body weight</button></div>
 <div id="chart"></div><p class="sm" id="cnote"></p>
 <div class="btns" style="flex-wrap:wrap"><input id="bwv" type="number" min="1" step="0.1" placeholder="Weight (kg)" style="flex:1;min-width:120px"><button id="bwa">Log weight</button></div></div>
-<div class="win"><h2>Workout log</h2>
+<div class="win" data-panel="train"><h2>Workout log</h2>
 <div class="btns" style="flex-wrap:wrap"><input id="lgn" placeholder="Exercise" style="flex:1;min-width:120px"><input id="lgs" type="number" min="1" placeholder="Sets" style="width:64px"><input id="lgr" type="number" min="1" placeholder="Reps" style="width:64px"><input id="lgw" type="number" min="0" step="0.5" placeholder="kg" style="width:64px"><button id="lga">Log</button></div>
 <div id="lgl" style="margin-top:8px"></div></div>
-<div class="win"><h2>Account</h2><p class="sm" id="encst"></p><div class="btns" style="flex-wrap:wrap"><input id="pw" type="password" placeholder="New password (6+ characters)" style="flex:1;min-width:150px" autocomplete="new-password"><button id="pwset">Change password</button></div><div class="btns"><button id="lout">Sign out</button><button id="pwx">Erase all data</button></div></div>
-<div class="win"><h2>Shadow army</h2><div id="army" class="sm"></div></div>
+<div class="win" data-panel="me"><h2>Account</h2><p class="sm" id="encst"></p><div class="btns" style="flex-wrap:wrap"><input id="pw" type="password" placeholder="New password (6+ characters)" style="flex:1;min-width:150px" autocomplete="new-password"><button id="pwset">Change password</button></div><div class="btns"><button id="lout">Sign out</button><button id="pwx">Erase all data</button></div></div>
+<div class="win" data-panel="prog"><h2>Shadow army</h2><div id="army" class="sm"></div></div>
 <p class="sm" style="text-align:center">Do the real reps, then log them. Progress saves on this device.</p>
 
-<div class="win" id="journal" style="display:none">
+<div class="win" id="journal" style="display:none" data-panel="journal">
 <h2>Trading Journal</h2>
 <p class="sm">Document the setup, capture screenshots, then review the decisions. Records and screenshots stay in this app on this device.</p>
 <div class="jsection">
@@ -624,8 +625,7 @@ var NK="arise-admin";
 function AN(){try{return localStorage.getItem(NK)||""}catch(e){return ""}}
 function $(i){return document.getElementById(i)}
 NEEDSETUP=!LOCKED&&!AN();
-var TM=["home","home","home","home","home","home","train","train","fuel","fuel","prog","train","me","prog","journal"];
-function showTab(t){document.querySelectorAll("main .win").forEach(function(w,i){w.style.display=TM[i]===t?"":"none"});document.querySelectorAll("#nav button").forEach(function(b){b.className=b.dataset.tab===t?"on":""});window.scrollTo(0,0)}
+function showTab(t){var panels=document.querySelectorAll("main .win[data-panel]");panels.forEach(function(w){var active=w.dataset.panel===t;w.style.display=active?"":"none";w.setAttribute("aria-hidden",active?"false":"true")});document.querySelectorAll("#nav button").forEach(function(b){var active=b.dataset.tab===t;b.className=active?"on":"";if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
 function showAuth(){var st=NEEDSETUP;$("lock").className="on";$("ah").textContent=st?"Create your account":"Welcome back";$("asub").textContent=st?"Choose an admin name and a password. Your data is encrypted with it on this device.":"Sign in to continue your training.";$("upw2").style.display=st?"":"none";$("unl").textContent=st?"Create account":"Sign in";$("rst").style.display=st?"none":"";$("an").value=st?"":AN();$("upw").value="";$("upw2").value="";$("lmsg").textContent="";(st?$("an"):$("upw")).focus()}
 function applyUser(){$("hname").textContent=S.admin||"Hunter"}
