@@ -527,7 +527,8 @@ pause.onclick=function(){if(!t.running)return;t.remaining=left();t.end=0;t.runni
 reset.onclick=function(){clearInterval(interval);interval=null;t.remaining=DAY;t.end=0;t.running=false;t.alerted=false;save();draw()};
 if(t.running){if(t.end<=Date.now())finish();else interval=setInterval(tick,1000)}draw();
 })();
-\ndocument.getElementById("tgo").onclick=function(){if(ti){tacc=tnow();clearInterval(ti);ti=null;this.textContent="Start"}else{tst=Date.now();ti=setInterval(tshow,250);this.textContent="Pause"}tshow()};
+
+document.getElementById("tgo").onclick=function(){if(ti){tacc=tnow();clearInterval(ti);ti=null;this.textContent="Start"}else{tst=Date.now();ti=setInterval(tshow,250);this.textContent="Pause"}tshow()};
 document.getElementById("trs").onclick=function(){tacc=0;tst=Date.now();tshow()};
 document.getElementById("rest").onclick=function(){if(!S.rest){S.pc=S.claimed;S.rest=true;S.claimed=true;S.hist[S.day]="rest"}else{S.rest=false;S.claimed=S.pc;if(S.pc)S.hist[S.day]="clear";else delete S.hist[S.day]}save();render()};
 document.getElementById("ca").onclick=function(){var n=document.getElementById("cn").value.trim(),g=Math.round(+document.getElementById("cg").value);n=n.slice(0,40);if(!n||!(g>0&&g<=100000)){toast("Enter a name and a goal from 1 to 100000");return}
