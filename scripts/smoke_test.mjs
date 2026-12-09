@@ -53,6 +53,27 @@ try {
   await page.locator("#jtSave").click();
   await page.waitForFunction(() => document.querySelector("#jtHistory").textContent.includes("EURUSD") || document.querySelector("#jtFormMsg").textContent.length > 0, null, { timeout: 15000 });
   assert.ok(await page.locator("#jtHistory").textContent().then(t => t.includes("EURUSD")), "Trade did not appear in history: " + await page.locator("#jtFormMsg").textContent());
+  // TradeFXBook-inspired dashboard chart, analytics range, filtering and detailed review.
+  await page.waitForSelector("#jxChart svg");
+  assert.match(await page.locator("#jxChart svg").getAttribute("aria-label"), /Estimated equity curve/);
+  await page.locator('[data-chart-mode="drawdown"]').click();
+  assert.match(await page.locator("#jxChart svg").getAttribute("aria-label"), /Drawdown/);
+  await page.locator('[data-chart-mode="equity"]').click();
+  await page.locator("#jxRange").selectOption("7");
+  assert.equal(await page.locator("#jxTrades").textContent(), "1");
+  await page.locator("#jtSort").selectOption("profit");
+  await page.locator("#jtSessionFilter").selectOption("Asian");
+  await page.locator("#jtFilter").fill("EURUSD");
+  assert.match(await page.locator("#jtCount").textContent(), /1 of 1/);
+  await page.locator("#jtHistory details summary").click();
+  assert.ok(await page.locator("#jtHistory").textContent().then(t => t.includes("Pre-trade thesis")));
+  const csvReady = page.waitForEvent("download");
+  await page.locator("#jtCsv").click();
+  const csvDownload = await csvReady;
+  assert.equal(csvDownload.suggestedFilename(), "arise-trades.csv");
+  await page.locator("#jtFilter").fill("");
+  await page.locator("#jtSessionFilter").selectOption("all");
+  await page.locator("#jtSort").selectOption("newest");
   await page.waitForFunction(() => document.querySelectorAll("#jtHistory img").length === 1, null, { timeout: 10000 });
   assert.equal(await page.locator("#jmTrades").textContent(), "1");
   await page.locator('#jxCalendar [data-jday="' + tradeDay + '"]').click();
