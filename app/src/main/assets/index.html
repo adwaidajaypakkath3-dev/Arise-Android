@@ -154,6 +154,9 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 
 #quests .btns input[data-custom-value]{min-width:90px;max-width:150px;padding:8px 10px;font-size:13px}#quests .btns button{white-space:nowrap}
 .system-dash{margin-top:16px;padding-top:14px;border-top:1px solid #4aa9df55}.system-dash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#83d9ff;font:700 10px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.17em;margin-bottom:10px}.system-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.system-dash-tile{min-width:0;padding:11px;border:1px solid #3c8fba55;border-radius:9px;background:linear-gradient(145deg,#102b46,#091726)}.system-dash-tile span{display:block;font-size:9px;letter-spacing:.12em;color:#86b9d5}.system-dash-tile b{display:block;font:700 clamp(17px,4vw,21px) system-ui,-apple-system,"Segoe UI",sans-serif;color:#e7f7ff;margin-top:6px;overflow-wrap:anywhere}.system-dash-tile small{display:block;font-size:10px;color:#8caec5;margin-top:4px;overflow-wrap:anywhere}
+
+/* TradeFXBook-inspired journal workspace: original ARISE ONE styling */
+#journal{padding-bottom:28px}#journal>h2{font-size:24px;letter-spacing:-.5px;margin-bottom:5px}#journal>.sm{color:#aeb8ce;line-height:1.5}.jfx-nav{display:flex;gap:7px;overflow-x:auto;padding:9px 0 13px;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--panel) 78%,transparent);scrollbar-width:none}.jfx-nav::-webkit-scrollbar{display:none}.jfx-nav button{white-space:nowrap;flex:0 0 auto;border:1px solid rgba(225,194,128,.18);border-radius:999px;padding:8px 13px;background:#151a27;color:#b9c3d7;font-size:12px}.jfx-nav button.active{background:linear-gradient(135deg,#d7b46b,#98713a);color:#111;border-color:#e7c982;font-weight:800}#jfxDashboard{margin-top:2px;padding:15px;border:1px solid rgba(225,194,128,.23);border-radius:17px;background:linear-gradient(145deg,#171d2b,#10141e 72%);box-shadow:0 12px 28px #0003}#jfxDashboard h2{font-size:17px;margin:0 0 12px}#jfxDashboard .jstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}#jfxDashboard .jstat{background:linear-gradient(145deg,#20293a,#151b28);border-color:#303b50;min-height:83px}#jfxDashboard .jstat b{font-size:22px}#jfxDashboard .row b{font-size:14px}#jxCalendar{padding:8px;border:1px solid #2a3448;border-radius:13px;background:#0d121d}#jxCalendar>*{min-width:0}#jxMonth{font-weight:700;color:#e5c887}#journal .jsection{border:1px solid rgba(225,194,128,.14);border-radius:15px;padding:14px;margin-top:13px;background:linear-gradient(145deg,#141925,#10131c)}#journal .jsection h2{font-size:17px;margin:0 0 10px}#journal .jfield input,#journal .jfield select,#journal .jfield textarea{border-color:#30394b;background:#0c111b;border-radius:10px}#journal .jfield label{color:#aeb8ce}#journal .jtrade{background:#121927;border-color:#30394b}#journal .jtag{border-color:#65583d;color:#d9bd7c}#journal #jdPanel{margin-top:14px;border-color:rgba(225,194,128,.24);background:linear-gradient(145deg,#1a2030,#10141e)}#journal button{transition:filter .15s ease,transform .15s ease}#journal button:active{transform:scale(.98)}@media(min-width:560px){#jfxDashboard .jstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -229,7 +232,9 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <div class="win" id="journal" style="display:none" data-panel="journal">
 <h2>Trading Journal</h2>
 <p class="sm">Document the setup, capture screenshots, then review the decisions. Records and screenshots stay in this app on this device.</p>
-<div class="jsection">
+<div class="jfx-nav" aria-label="Journal sections"><button type="button" data-jump="jfxDashboard" class="active">Overview</button><button type="button" data-jump="jtradeHistory">Trades</button><button type="button" data-jump="jrecord">New trade</button><button type="button" data-jump="jmanual">Notes</button><button type="button" data-jump="jdPanel">Discipline</button><button type="button" data-jump="janalytics">Analytics</button></div>
+<div class="jsection" id="jfxDashboard"><h2>Trading overview</h2><div class="jstats"><div class="jstat"><span>Net P&amp;L</span><b id="jxNet">0</b></div><div class="jstat"><span>Win rate</span><b id="jxWin">0%</b></div><div class="jstat"><span>Profit factor</span><b id="jxPF">-</b></div><div class="jstat"><span>Expectancy</span><b id="jxExp">0</b></div></div><div class="row" style="justify-content:space-between;align-items:center"><b>Monthly P&amp;L calendar</b><div class="jinline"><button id="jxPrev">‹</button><span id="jxMonth" class="jmuted"></span><button id="jxNext">›</button></div></div><div id="jxCalendar" class="jcal" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px"></div><p id="jxDayDetail" class="jmuted">Select a day to inspect its trades.</p></div>
+<div class="jsection" id="jaccount">
 <h2>Account & risk settings</h2>
 <div class="jgrid">
 <div class="jfield"><label for="jaBalance">Account balance</label><input id="jaBalance" type="number" min="0" step="0.01" value="5000"></div>
@@ -242,7 +247,7 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <p class="jmuted" id="jaRiskNote">0.5% of $5,000 = $25. Change balance, equity or risk percentage whenever needed.</p>
 <button id="jaSaveSettings">Save account settings</button>
 </div>
-<div class="jsection">
+<div class="jsection" id="jrecord">
 <h2>Record a trade</h2>
 <div class="jgrid">
 <div class="jfield"><label for="jtDate">Trade date & time</label><input id="jtDate" type="datetime-local"></div>
@@ -279,7 +284,7 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 <button class="big" id="jtSave">Save trade and screenshots</button>
 <p class="jmuted" id="jtFormMsg"></p>
 </div>
-<div class="jsection" id="jmanual"><h2>Manual journal entry</h2><p class="jmuted">Record a trading-day review, market observation or psychology note without creating a trade record.</p><div class="jgrid"><div class="jfield"><label for="jmDate">Date</label><input id="jmDate" type="date"></div><div class="jfield"><label for="jmTitle">Title</label><input id="jmTitle" maxlength="100" placeholder="London session review"></div><div class="jfield"><label for="jmMood">Mindset</label><select id="jmMood"><option>Calm</option><option>Focused</option><option>Fearful</option><option>Greedy</option><option>Impatient</option><option>FOMO</option><option>Frustrated</option></select></div><div class="jfield"><label for="jmTags">Tags</label><input id="jmTags" placeholder="market structure, patience"></div><div class="jfield full"><label for="jmBody">Journal note</label><textarea id="jmBody" rows="5" placeholder="What did you observe? What was your plan? What did you learn?"></textarea></div></div><button class="big" id="jmSave">Save manual entry</button><p class="jmuted" id="jmMsg"></p><div id="jmHistory"></div></div><div class="jsection" id="jfxDashboard"><h2>Trading overview</h2><div class="jstats"><div class="jstat"><span>Net P&amp;L</span><b id="jxNet">0</b></div><div class="jstat"><span>Win rate</span><b id="jxWin">0%</b></div><div class="jstat"><span>Profit factor</span><b id="jxPF">-</b></div><div class="jstat"><span>Expectancy</span><b id="jxExp">0</b></div></div><div class="row" style="justify-content:space-between;align-items:center"><b>Monthly P&amp;L calendar</b><div class="jinline"><button id="jxPrev">‹</button><span id="jxMonth" class="jmuted"></span><button id="jxNext">›</button></div></div><div id="jxCalendar" class="jcal" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px"></div><p id="jxDayDetail" class="jmuted">Select a day to inspect its trades.</p></div><div class="jsection">
+<div class="jsection" id="jmanual"><h2>Manual journal entry</h2><p class="jmuted">Record a trading-day review, market observation or psychology note without creating a trade record.</p><div class="jgrid"><div class="jfield"><label for="jmDate">Date</label><input id="jmDate" type="date"></div><div class="jfield"><label for="jmTitle">Title</label><input id="jmTitle" maxlength="100" placeholder="London session review"></div><div class="jfield"><label for="jmMood">Mindset</label><select id="jmMood"><option>Calm</option><option>Focused</option><option>Fearful</option><option>Greedy</option><option>Impatient</option><option>FOMO</option><option>Frustrated</option></select></div><div class="jfield"><label for="jmTags">Tags</label><input id="jmTags" placeholder="market structure, patience"></div><div class="jfield full"><label for="jmBody">Journal note</label><textarea id="jmBody" rows="5" placeholder="What did you observe? What was your plan? What did you learn?"></textarea></div></div><button class="big" id="jmSave">Save manual entry</button><p class="jmuted" id="jmMsg"></p><div id="jmHistory"></div></div><div class="jsection" id="janalytics">
 <h2>Performance analytics</h2>
 <div class="jstats">
 <div class="jstat"><span>Total trades</span><b id="jmTrades">0</b></div>
@@ -349,7 +354,7 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 </div>
 </div>
 
-<div class="jsection">
+<div class="jsection" id="jtradeHistory">
 <h2>Trade history</h2>
 <div class="jinline"><input id="jtFilter" placeholder="Filter pair or setup"><select id="jtResultFilter"><option value="all">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="breakeven">Breakeven</option></select></div>
 <div id="jtHistory"></div>
@@ -510,6 +515,8 @@ $("t100Workout").addEventListener("change",function(ev){var box=ev.target.closes
 $("t100Complete").onclick=function(){var d=Math.min(todayIndex(),100),wk=weeks[(d-1)%7],key=P.start+"#"+d,arr=P.checks[key]||[];if(!P.start||arr.length!==wk.moves.length||P.done[key])return;P.done[key]=true;gain(30);save();render100();toast("QUEST CLEARED · +30 XP · HUNTER RANK PROGRESS")};
 render100();
 })();
+
+(function(){var nav=document.querySelector("#journal .jfx-nav");if(!nav)return;nav.addEventListener("click",function(e){var b=e.target.closest("[data-jump]");if(!b)return;var target=document.getElementById(b.dataset.jump);if(!target)return;nav.querySelectorAll("button").forEach(function(x){x.classList.toggle("active",x===b)});target.scrollIntoView({behavior:"smooth",block:"start"})})})();
 
 function boot(){if(!S.first)S.first=Object.keys(S.hist).sort()[0]||today();var wk=weekKey();if(S.week!==wk){S.week=wk;S.wr=0;S.boss=false}
 rollDay()}
