@@ -5,9 +5,17 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: arise-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -31,21 +39,34 @@ jobs:
           python3 -m http.server 8000 --directory app/src/main/assets >/tmp/arise-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID' EXIT
-          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/index.html >/dev/null
           node scripts/smoke_test.mjs
       - name: Build debug APK
-        run: gradle assembleDebug
-      # Upload immediately after compilation so a flaky CI emulator cannot hide a valid APK.
+        run: gradle --no-daemon clean assembleDebug
+      - name: Verify APK output
+        run: |
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      # Keep APK available even if the emulator service has an infrastructure failure.
       - uses: actions/upload-artifact@v4
         with:
           name: Arise-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
       - name: Enable KVM for Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
           ls -l /dev/kvm
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -57,12 +78,4 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: |
-            adb wait-for-device
-            adb shell getprop sys.boot_completed
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n com.arise.fitness/.MainActivity
-            sleep 12
-            adb shell dumpsys activity activities | grep -q "com.arise.fitness/.MainActivity"
-            adb logcat -d -s AndroidRuntime:E > /tmp/arise-logcat.txt
-            python3 -c "import pathlib,sys; s=pathlib.Path('/tmp/arise-logcat.txt').read_text(); bad=('FATAL EXCEPTION' in s or 'Process: com.arise.fitness' in s); print(s if bad else 'No AndroidRuntime crash detected'); sys.exit(1 if bad else 0)"
+          script: python3 scripts/emulator_smoke.py
