@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#08090d">
+<meta name="theme-color" content="#050914">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <title>ARISE ONE | Train. Trade. Evolve.</title>
@@ -113,11 +113,41 @@ input:focus,select:focus{outline:2px solid #d8b87566;border-color:#d8b875}
 #jdPanel{background:linear-gradient(145deg,#1b1923,#11131b);border-color:#d8b87530}
 .jtag{border-color:#d8b87530}.jpos{color:#65d6ae}.jneg{color:#ff7888}
 @media(min-width:520px){main{padding-top:24px}.app-brand{padding-bottom:24px}}
+/* ARISE ONE // HUNTER SYSTEM visual direction */
+:root{--bg:#050914;--panel:#0a1424;--line:rgba(79,177,255,.28);--glow:#62c8ff;--text:#e8f5ff;--mute:#829bb3;--ok:#65f0c2;--warn:#ff718b;--gold:#a7dfff;--acc:linear-gradient(115deg,#2e9bff 0%,#665cff 58%,#a85cff 100%)}
+body{background:radial-gradient(ellipse 95% 42% at 50% -8%,#153d71 0%,transparent 72%),radial-gradient(ellipse 50% 35% at 100% 25%,#34206b44,transparent 75%),#050914;color:var(--text)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(86,174,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(86,174,255,.055) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+.app-brand{padding:8px 4px 22px}.app-mark{border-radius:10px;background:linear-gradient(145deg,#83e2ff,#2478df 62%,#6545c7);box-shadow:0 0 26px #35aaff55}
+.app-mark svg path:first-child{fill:#061324}.app-mark svg path:last-child{stroke:#baf2ff}
+.app-brand-name{color:#eaf8ff;letter-spacing:.2em}.app-brand-tag{color:#78caff;letter-spacing:.17em}
+.win{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(13,31,54,.96),rgba(7,15,29,.97));border:1px solid rgba(75,171,255,.25);border-radius:12px;box-shadow:0 14px 38px #0009,inset 0 1px #a4e1ff12;backdrop-filter:blur(14px)}
+.win:after{content:"";position:absolute;top:0;right:0;width:48px;height:2px;background:linear-gradient(90deg,transparent,#67d8ff);opacity:.9;pointer-events:none}
+.win h2{color:#8bdcff;letter-spacing:.12em}
+.app-brand + .win:before{content:"SYSTEM ONLINE  /  HUNTER PROFILE";display:block;color:#65cfff;font:700 9px 'Manrope',sans-serif;letter-spacing:.2em;margin-bottom:12px}
+#hname{color:#f0faff;text-shadow:0 0 22px #45baff44}.rank{filter:drop-shadow(0 0 18px #36baff66)}.rank span{color:#9ceaff;text-shadow:0 0 18px #39bfff55}
+#rgrad stop:first-child{stop-color:#80efff}#rgrad stop:last-child{stop-color:#635dff}
+.stats div,.jstat,.jtrade,#jdPanel .jdcard{background:linear-gradient(145deg,#112944aa,#09182a);border:1px solid rgba(78,174,255,.22);border-radius:10px}
+.stats b{color:#8bdcff}.bar{background:#142943;border:1px solid #2b5b7d55}.bar i{background:linear-gradient(90deg,#238cff,#54e4ff 58%,#8068ff)}
+.q{border-color:#24415b}.q.done .name{color:#65f0c2}
+button{border-color:#3c7195aa;background:linear-gradient(145deg,#112941,#0a192b);border-radius:9px}
+button:hover,button:focus-visible{background:#17446b;outline:2px solid #56caff88}
+.big{background:linear-gradient(110deg,#238cff,#397cff 52%,#795cff);color:#fff;box-shadow:0 8px 26px #247cff44;border:1px solid #8ddfff55}
+.big:hover,.big:focus-visible{background:linear-gradient(110deg,#40a5ff,#527fff 52%,#906dff)}
+input,select,.jfield textarea,#jdPanel textarea{background:#071323;border-color:#285071;color:#e8f5ff}
+input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
+#nav{background:rgba(5,15,29,.94);border-color:#347eaa66;box-shadow:0 16px 44px #000d}
+#nav button.on{color:#a6eaff;background:linear-gradient(145deg,#168bdf35,#685cff38)}#nav button{color:#819db5}
+#toast{border-color:#52caff77;background:#0b1b2df5}
+#lock{background:radial-gradient(700px 420px at 90% -5%,#1b4c83aa,transparent),#050914}
+.auth .brand:after{color:#9be5ff}.auth .logo{background:linear-gradient(145deg,#83e2ff,#2478df 62%,#6545c7)}.auth .logo:after{color:#061324}
+#journal>h2:first-child{color:#a5e8ff}#jdPanel{background:linear-gradient(145deg,#102943,#091726);border-color:#3a8dc566}
+.jtag{border-color:#3c8fba66;color:#9ccce6}
+@media(prefers-reduced-motion:no-preference){.win{animation:systemAppear .42s ease both}@keyframes systemAppear{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 </head>
 <body>
 <main>
-<div class="app-brand" aria-label="ARISE ONE performance system"><div class="app-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 25 15.8 5 27 25h-5.2l-6-11.4L9.9 25H5Z" fill="#17131b"/><path d="M11.2 21.2h9.6" stroke="#f6e5bd" stroke-width="2.2" stroke-linecap="round"/><path d="M16 17.5v6" stroke="#f6e5bd" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="app-brand-name">ARISE ONE</div><div class="app-brand-tag">TRAIN · TRADE · EVOLVE</div></div></div>
+<div class="app-brand" aria-label="ARISE ONE performance system"><div class="app-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 25 15.8 5 27 25h-5.2l-6-11.4L9.9 25H5Z" fill="#17131b"/><path d="M11.2 21.2h9.6" stroke="#f6e5bd" stroke-width="2.2" stroke-linecap="round"/><path d="M16 17.5v6" stroke="#f6e5bd" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="app-brand-name">ARISE ONE</div><div class="app-brand-tag">HUNTER SYSTEM · TRAIN · TRADE · EVOLVE</div></div></div>
 <div class="win">
 <h1 id="hname">Hunter</h1>
 <div class="top">
