@@ -22,7 +22,7 @@ try {
   // Midnight countdown should initialise automatically without pressing Start.
   await page.waitForFunction(() => /AUTO ACTIVE/.test(document.querySelector("#dayTimerStatus").textContent), null, { timeout: 5000 });
   const timerText = await page.locator("#dayTimerDisplay").textContent();
-  assert.match(timerText, /^\\d{2}:\\d{2}:\\d{2}$/);
+  assert.ok(timerText.split(":").length === 3 && timerText.split(":").every(part => /^[0-9]{2}$/.test(part)));
 
   // Start and persist the 100-day plan.
   await page.locator('#nav button[data-tab="home"]').click();
