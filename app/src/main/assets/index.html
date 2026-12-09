@@ -152,6 +152,8 @@ input:focus,select:focus{outline:2px solid #4bc5ff77;border-color:#62c8ff}
 #dayTimerPanel.finished .daytimer-display{color:#ff8da4;text-shadow:0 0 22px #ff496866}
 
 #transform100{border-color:#4db9ed88;background:linear-gradient(145deg,#102c49,#081526)}#transform100 .rank{background:#102f4b;border:1px solid #53c9ff55;border-radius:50%;display:grid;place-items:center;transform:none;filter:none}#transform100 .rank span{position:static;font:700 19px 'Sora',sans-serif;color:#a8edff}#t100Workout .t100move{padding:9px 0;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:12px}#t100Workout label{display:flex;align-items:center;gap:9px;color:#e7f5ff}#t100Workout input{min-height:20px;width:20px;accent-color:#4acaff}#t100Workout .t100dose{color:#9bdfff;text-align:right;white-space:nowrap}
+
+#quests .btns input[data-custom-value]{min-width:90px;max-width:150px;padding:8px 10px;font-size:13px}#quests .btns button{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -412,7 +414,10 @@ allQ().forEach(function(q){
 var p=S.prog[q.id]||0,d=p>=q.goal;
 h+='<div class="q'+(d?" done":"")+'"><div class="row"><span class="name">'+esc(q.name)+'</span><span class="sm">'+p+" / "+q.goal+(d?" ✓":"")+'</span></div>'+
 '<div class="bar"><i style="width:'+(p/q.goal*100)+'%"></i></div><div class="btns">'+
-q.step.map(function(n){return '<button data-id="'+q.id+'" data-n="'+n+'" aria-label="Add '+n+' to '+esc(q.name)+'"'+(d?" disabled":"")+'>+'+n+'</button>'}).join("")+(q.custom?'<button data-del="'+q.id+'">Remove</button>':"")+
+'<button data-id="'+q.id+'" data-n="1" aria-label="Add 1 to '+esc(q.name)+'"'+(d?" disabled":"")+'>+1</button>'+
+'<input type="number" min="1" step="1" inputmode="numeric" placeholder="Custom amount" aria-label="Custom amount for '+esc(q.name)+'" data-custom-value="'+q.id+'" style="width:118px;flex:1"'+(d?" disabled":"")+'>'+
+'<button data-addcustom="'+q.id+'"'+(d?" disabled":"")+'>Add</button>'+
+(q.custom?'<button data-del="'+q.id+'">Remove</button>':"")+
 '</div></div>';
 });
 var fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.id?[fa.dataset.id,fa.dataset.n]:null;
@@ -432,7 +437,8 @@ document.getElementById("army").innerHTML=SH.map(function(s){return s[0]<=S.lvl?
 document.getElementById("quests").addEventListener("click",function(e){
 var b=e.target.closest("button");if(!b)return;
 if(b.dataset.del){S.custom=S.custom.filter(function(x){return x.id!==b.dataset.del});delete S.prog[b.dataset.del];save();render();return}
-add(b.dataset.id,+b.dataset.n);
+if(b.dataset.addcustom){var field=document.querySelector('[data-custom-value="'+b.dataset.addcustom+'"]'),amount=field?Number(field.value):0;if(!Number.isSafeInteger(amount)||amount<1){toast("Enter a whole number greater than zero");if(field)field.focus();return}add(b.dataset.addcustom,amount);return}
+if(b.dataset.id)add(b.dataset.id,+b.dataset.n);
 });
 document.getElementById("claim").addEventListener("click",function(){
 if(!allDone()||S.claimed)return;
