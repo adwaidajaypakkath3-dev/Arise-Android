@@ -91,6 +91,20 @@ try {
   await page.locator("#dayTimerStart").click();
   await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"));
 
+  // Completion must not stop the daily tick; force a completion then a new-day rollover.
+  await page.evaluate(() => {
+    window.S.dayTimer.end = Date.now() - 1000;
+    window.S.dayTimer.running = true;
+    window.S.dayTimer.alerted = false;
+  });
+  await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("DAY COMPLETE"), null, { timeout: 5000 });
+  await page.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    window.S.dayTimer.dayKey = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  });
+  await page.waitForFunction(() => document.querySelector("#dayTimerStatus").textContent.includes("AUTO ACTIVE"), null, { timeout: 5000 });
+
   // Sign out must remove the remembered key; the next launch requires the password.
   await page.locator('#nav button[data-tab="me"]').click();
   await page.locator("#lout").click();
@@ -139,7 +153,7 @@ try {
   assert.deepEqual(cleared.local, { state: null, admin: null });
 
   if (pageErrors.length) throw new Error("Browser runtime errors:\\n" + pageErrors.join("\\n"));
-  console.log("PASS: account setup, encrypted restore, timer and 100-day persistence, sign-out, complete data erasure, trade save, screenshot storage, calendar, backup export/import, manual notes, risk math and discipline checklist.");
+  console.log("PASS: account setup, encrypted restore, timer completion and midnight rollover, 100-day persistence, sign-out, complete data erasure, trade save, screenshot storage, calendar, backup export/import, manual notes, risk math and discipline checklist.");
 } finally {
   await browser.close();
 }
